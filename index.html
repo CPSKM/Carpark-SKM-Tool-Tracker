@@ -168,4 +168,852 @@
     <button onclick="switchTab('imbas')" id="nav-imbas" class="flex flex-col items-center text-slate-400 text-xs font-medium">
       <span class="text-lg">📷</span><span id="navLblScan">Scan QR</span>
     </button>
-    <button onclick="switchTab('laporan')" id="nav-laporan" class="
+    <button onclick="switchTab('laporan')" id="nav-laporan" class="flex flex-col items-center text-slate-400 text-xs font-medium">
+      <span class="text-lg">📊</span><span id="navLblReport">Daily Report</span>
+    </button>
+  </nav>
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 bg-slate-900 text-amber-400 rounded-2xl flex items-center justify-center text-xl mx-auto mb-2">🛡️</div>
+        <h3 id="txtAdminLoginTitle" class="font-bold text-lg text-slate-900">Admin Account Access</h3>
+        <p id="txtAdminLoginDesc" class="text-xs text-slate-500 mt-0.5">Enter Admin Password / PIN to add or delete tools</p>
+      </div>
+      <div>
+        <input type="password" id="adminPinInput" placeholder="Enter Admin PIN..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <p id="txtDefaultPinHint" class="text-[11px] text-slate-400 text-center mt-1.5">First-time default PIN: <b>SKM2026</b></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnCancelLogin" onclick="closeModal('adminLoginModal')" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Cancel</button>
+        <button id="btnSubmitLogin" onclick="verifyAdminLogin()" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-600">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Admin PIN Modal -->
+  <div id="changePinModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 id="txtChangePinTitle" class="font-bold text-base text-slate-900">Change System Admin PIN</h3>
+      <p id="txtChangePinDesc" class="text-xs text-slate-500">This new PIN will sync immediately to the cloud for all administrators.</p>
+      <input type="text" id="newAdminPinInput" placeholder="Enter new PIN..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+      <div class="flex gap-2 pt-1">
+        <button id="btnCancelPin" onclick="closeModal('changePinModal')" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Cancel</button>
+        <button id="btnSavePin" onclick="saveNewAdminPin()" class="flex-1 py-2 rounded-xl text-xs font-bold text-white bg-slate-900">Save PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Tool Modal (Admin Only) -->
+  <div id="addModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
+      <h3 id="txtAddToolTitle" class="font-bold text-lg text-slate-900">Add New Tool</h3>
+      <div>
+        <label id="lblNewToolId" class="text-xs font-bold text-slate-600">Tool ID Code (Auto / Editable)</label>
+        <input type="text" id="newToolId" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm uppercase mt-1 font-bold text-slate-800">
+      </div>
+      <div>
+        <label id="lblNewToolName" class="text-xs font-bold text-slate-600">Tool / Equipment Name</label>
+        <input type="text" id="newToolName" placeholder="Example: Cordless Impact Wrench 18V" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1">
+      </div>
+      <div>
+        <label id="lblNewToolCat" class="text-xs font-bold text-slate-600">Category / Location Zone</label>
+        <input type="text" id="newToolCategory" placeholder="Example: Rack B - Mechanical / Zone P1" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelAdd" onclick="closeModal('addModal')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Cancel</button>
+        <button id="btnSaveTool" onclick="saveNewTool()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-amber-400 bg-slate-900">Save Tool</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Borrow / Return & QR Modal -->
+  <div id="actionModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <span id="actToolId" class="text-xs font-extrabold bg-slate-900 text-amber-400 px-2.5 py-0.5 rounded-md"></span>
+          <h3 id="actToolName" class="font-bold text-lg text-slate-900 mt-1"></h3>
+          <p id="actToolStatusText" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('actionModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <!-- Smart QR Code -->
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col items-center">
+        <div id="qrcodeContainer" class="bg-white p-2 rounded-lg shadow-xs"></div>
+        <p id="txtQrHint" class="text-[11px] text-slate-500 mt-1.5 text-center">Scan this QR with the app or your phone's default camera</p>
+      </div>
+
+      <!-- Check-Out Form -->
+      <div id="checkoutForm" class="space-y-2.5 hidden">
+        <div>
+          <label id="lblBorrower" class="text-xs font-bold text-slate-700">Borrower Name (Staff):</label>
+          <input type="text" id="borrowerInput" placeholder="Enter your name..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1">
+        </div>
+        <div>
+          <label id="lblPurpose" class="text-xs font-bold text-slate-700">Work Location / Purpose (Optional):</label>
+          <input type="text" id="purposeInput" placeholder="Example: Level B2 - Barrier Gate Repair" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1">
+        </div>
+        <button id="btnConfirmCheckout" onclick="processTransaction('CHECK-OUT')" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow-sm">Confirm Borrow Tool (Check-Out)</button>
+      </div>
+
+      <!-- Check-In Form -->
+      <div id="checkinForm" class="space-y-2.5 hidden">
+        <div>
+          <label id="lblReturnCond" class="text-xs font-bold text-slate-700">Tool Condition Upon Return:</label>
+          <select id="returnCondition" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 bg-white">
+            <option id="optCondGood" value="Tersedia">✓ Good & Ready for Reuse</option>
+            <option id="optCondBad" value="Rosak">⚠️ Damaged / Needs Maintenance</option>
+          </select>
+        </div>
+        <button id="btnConfirmCheckin" onclick="processTransaction('CHECK-IN')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm">Confirm Return Tool (Check-In)</button>
+      </div>
+
+      <!-- Repair Form (Admin Only) -->
+      <div id="repairForm" class="space-y-2 hidden">
+        <p id="txtDamagedNotice" class="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl text-center font-medium">This tool is marked as Damaged. Only Admin can reactivate its status.</p>
+        <button id="btnRepairDone" onclick="processTransaction('REPAIR-DONE')" class="hidden w-full bg-slate-900 text-amber-400 font-bold py-3 rounded-xl text-sm">Mark as Repaired (Available)</button>
+      </div>
+
+      <!-- Delete Button (Admin Only) -->
+      <div id="adminDeleteZone" class="hidden pt-2 border-t border-slate-100">
+        <button id="btnDeleteTool" onclick="deleteCurrentTool()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-xs transition">🗑️ Delete This Tool (Admin Access)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, addDoc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyARBPgnQHbAB8RKfV0x36cBCufypBazXPg",
+      authDomain: "carpark-skm-tool-tracking.firebaseapp.com",
+      projectId: "carpark-skm-tool-tracking",
+      storageBucket: "carpark-skm-tool-tracking.firebasestorage.app",
+      messagingSenderId: "794794924135",
+      appId: "1:794794924135:web:2bd4406f68c9f0c63d1cc2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let tools = [];
+    let logs = [];
+    let currentFilter = 'SEMUA';
+    let isAdmin = sessionStorage.getItem('skm_is_admin') === 'true';
+    let storedAdminPin = 'SKM2026';
+    let currentSelectedToolId = null;
+    let html5QrCode = null;
+    let pendingUrlToolId = new URLSearchParams(window.location.search).get('alat');
+    let isConnected = false;
+
+    // Default startup language is English ('en')
+    let currentLang = localStorage.getItem('skm_lang') || 'en';
+
+    const i18n = {
+      en: {
+        connecting: "Connecting Cloud...",
+        syncActive: "Real-Time Sync Active",
+        syncError: "Connection Error",
+        staffMode: "Staff Mode",
+        adminExit: "Admin (Exit)",
+        adminBanner: "🛡️ Admin Mode Active: You can add, delete & manage system settings.",
+        changePin: "Change PIN",
+        statTotal: "Total",
+        statAvailable: "Available",
+        statInUse: "In Use",
+        statDamaged: "Damaged",
+        searchPlaceholder: "Search tool name, ID code, category or borrower...",
+        addToolBtn: "+ Add Tool",
+        fltAll: "All Tools",
+        fltAvailable: "✓ Available",
+        fltInUse: "⏳ In Use",
+        fltDamaged: "⚠️ Damaged / Repair",
+        scanTitle: "Scan Equipment QR Code",
+        scanDesc: "Scan the QR label using the camera below or directly via your phone's default camera",
+        startCam: "Start Camera",
+        stopCam: "Stop",
+        manualCodeLabel: "Or Enter Tool ID Code Manually:",
+        manualCodePlaceholder: "Example: SKM-001",
+        openBtn: "Open",
+        reportDesc: "Borrow, return & inventory management transaction logs",
+        exportCsv: "Export Excel (.CSV)",
+        printPdf: "Print / PDF",
+        selectDate: "Select Date:",
+        todayBtn: "Today",
+        allDatesBtn: "All Dates",
+        thDateTime: "Date & Time",
+        thToolId: "Tool (ID Code)",
+        thStatus: "Status",
+        thNotes: "Borrower / Notes",
+        navInventory: "Inventory",
+        navScan: "Scan QR",
+        navReport: "Daily Report",
+        adminLoginTitle: "Admin Account Access",
+        adminLoginDesc: "Enter Admin Password / PIN to add or delete tools",
+        adminPinPlaceholder: "Enter Admin PIN...",
+        defaultPinHint: "First-time default PIN: <b>SKM2026</b>",
+        cancel: "Cancel",
+        login: "Login",
+        changePinTitle: "Change System Admin PIN",
+        changePinDesc: "This new PIN will sync immediately to the cloud for all administrators.",
+        newPinPlaceholder: "Enter new PIN...",
+        savePin: "Save PIN",
+        addToolTitle: "Add New Tool",
+        newToolIdLabel: "Tool ID Code (Auto / Editable)",
+        newToolNameLabel: "Tool / Equipment Name",
+        newToolNamePlaceholder: "Example: Cordless Impact Wrench 18V",
+        newToolCatLabel: "Category / Location Zone",
+        newToolCatPlaceholder: "Example: Rack B - Mechanical / Zone P1",
+        saveTool: "Save Tool",
+        qrHint: "Scan this QR with the app or your phone's default camera",
+        borrowerLabel: "Borrower Name (Staff):",
+        borrowerPlaceholder: "Enter your name...",
+        purposeLabel: "Work Location / Purpose (Optional):",
+        purposePlaceholder: "Example: Level B2 - Barrier Gate Repair",
+        confirmCheckout: "Confirm Borrow Tool (Check-Out)",
+        returnCondLabel: "Tool Condition Upon Return:",
+        optCondGood: "✓ Good & Ready for Reuse",
+        optCondBad: "⚠️ Damaged / Needs Maintenance",
+        confirmCheckin: "Confirm Return Tool (Check-In)",
+        damagedNotice: "This tool is marked as Damaged. Only Admin can reactivate its status.",
+        repairDoneBtn: "Mark as Repaired (Available)",
+        deleteToolBtn: "🗑️ Delete This Tool (Admin Access)",
+        borrowedBy: "Borrowed by:",
+        generalCat: "General",
+        categoryPrefix: "Category:",
+        statusPrefix: "Status:",
+        emptyDb: "No tools registered yet. Log in as <b>Admin</b> to start adding tools.",
+        noMatch: "No tools match your search or filter.",
+        noLogs: "No activity records found for this date.",
+        alertWrongPin: "Incorrect Admin PIN! Please try again.",
+        alertShortPin: "Please enter at least 4 characters for the new PIN.",
+        alertPinSaved: "Admin PIN updated successfully!",
+        alertAdminOnlyAdd: "Only Admin can add tools.",
+        alertFillIdName: "Please fill in both Tool ID and Tool Name.",
+        alertIdExists: "This Tool ID already exists!",
+        alertNotFound: "Tool with code {id} was not found.",
+        confirmDelete: "Permanently delete \"{name}\" ({id})?",
+        alertEnterBorrower: "Please enter the borrower's name.",
+        alertCamError: "Unable to access camera. Please ensure camera permissions are enabled.",
+        csvHeader: "Date,Time,Tool ID,Tool Name,Activity,Notes\n",
+        csvAll: "All"
+      },
+      ms: {
+        connecting: "Menyambung Cloud...",
+        syncActive: "Real-Time Sync Aktif",
+        syncError: "Ralat Sambungan",
+        staffMode: "Mod Staf",
+        adminExit: "Admin (Keluar)",
+        adminBanner: "🛡️ Mod Admin Aktif: Anda boleh menambah, memadam & mengurus tetapan sistem.",
+        changePin: "Tukar PIN",
+        statTotal: "Jumlah",
+        statAvailable: "Tersedia",
+        statInUse: "Dipinjam",
+        statDamaged: "Rosak",
+        searchPlaceholder: "Cari nama alat, kod ID, kategori atau peminjam...",
+        addToolBtn: "+ Tambah Barang",
+        fltAll: "Semua Barang",
+        fltAvailable: "✓ Tersedia",
+        fltInUse: "⏳ Sedang Dipinjam",
+        fltDamaged: "⚠️ Rosak / Selenggara",
+        scanTitle: "Imbas Kod QR Peralatan",
+        scanDesc: "Imbas pelekat QR menggunakan kamera di bawah atau terus melalui kamera biasa telefon",
+        startCam: "Hidupkan Kamera",
+        stopCam: "Henti",
+        manualCodeLabel: "Atau Masukkan Kod ID Barang Secara Manual:",
+        manualCodePlaceholder: "Contoh: SKM-001",
+        openBtn: "Buka",
+        reportDesc: "Rekod transaksi pinjam, pulang & pengurusan inventori",
+        exportCsv: "Eksport Excel (.CSV)",
+        printPdf: "Cetak / PDF",
+        selectDate: "Pilih Tarikh:",
+        todayBtn: "Hari Ini",
+        allDatesBtn: "Semua Tarikh",
+        thDateTime: "Tarikh & Masa",
+        thToolId: "Barang (Kod ID)",
+        thStatus: "Status",
+        thNotes: "Peminjam / Catatan",
+        navInventory: "Inventori",
+        navScan: "Imbas QR",
+        navReport: "Daily Report",
+        adminLoginTitle: "Akses Akaun Admin",
+        adminLoginDesc: "Masukkan Kata Laluan / PIN Admin untuk menambah atau memadam barang",
+        adminPinPlaceholder: "Masukkan PIN Admin...",
+        defaultPinHint: "PIN lalai pertama kali: <b>SKM2026</b>",
+        cancel: "Batal",
+        login: "Log Masuk",
+        changePinTitle: "Tukar PIN Admin Sistem",
+        changePinDesc: "PIN baharu ini akan diselaraskan terus ke awan untuk semua pentadbir.",
+        newPinPlaceholder: "Masukkan PIN baharu...",
+        savePin: "Simpan PIN",
+        addToolTitle: "Tambah Barang Baharu",
+        newToolIdLabel: "Kod ID Barang (Auto / Boleh Ubah)",
+        newToolNameLabel: "Nama Barang / Peralatan",
+        newToolNamePlaceholder: "Contoh: Impact Wrench Cordless 18V",
+        newToolCatLabel: "Kategori / Zon Lokasi",
+        newToolCatPlaceholder: "Contoh: Rak B - Mekanikal / Zon P1",
+        saveTool: "Simpan Barang",
+        qrHint: "Imbas QR ini dengan aplikasi atau kamera biasa telefon",
+        borrowerLabel: "Nama Peminjam (Staf):",
+        borrowerPlaceholder: "Masukkan nama anda...",
+        purposeLabel: "Lokasi Kerja / Tujuan (Pilihan):",
+        purposePlaceholder: "Contoh: Aras B2 - Baiki Palang",
+        confirmCheckout: "Sahkan Pinjam Barang (Check-Out)",
+        returnCondLabel: "Keadaan Barang Semasa Dipulangkan:",
+        optCondGood: "✓ Baik & Sedia Digunakan Semula",
+        optCondBad: "⚠️ Rosak / Perlu Penyelenggaraan",
+        confirmCheckin: "Sahkan Pulang Barang (Check-In)",
+        damagedNotice: "Barang ini bertanda Rosak. Hanya Admin boleh mengaktifkan semula statusnya.",
+        repairDoneBtn: "Tandakan Sudah Dibaiki (Tersedia)",
+        deleteToolBtn: "🗑️ Padam Barang Ini (Akses Admin)",
+        borrowedBy: "Dipinjam oleh:",
+        generalCat: "Umum",
+        categoryPrefix: "Kategori:",
+        statusPrefix: "Status:",
+        emptyDb: "Belum ada barang didaftarkan. Log masuk sebagai <b>Admin</b> untuk mula menambah barang.",
+        noMatch: "Tiada barang sepadan dengan carian atau penapis ini.",
+        noLogs: "Tiada rekod aktiviti pada tarikh ini.",
+        alertWrongPin: "PIN Admin salah! Sila cuba lagi.",
+        alertShortPin: "Sila masukkan sekurang-kurangnya 4 aksara untuk PIN baharu.",
+        alertPinSaved: "PIN Admin berjaya dikemaskini!",
+        alertAdminOnlyAdd: "Hanya Admin boleh menambah barang.",
+        alertFillIdName: "Sila isi Kod ID dan Nama Barang.",
+        alertIdExists: "Kod ID ini sudah wujud!",
+        alertNotFound: "Barang dengan kod {id} tidak dijumpai.",
+        confirmDelete: "Padam \"{name}\" ({id}) secara kekal?",
+        alertEnterBorrower: "Sila masukkan nama peminjam.",
+        alertCamError: "Tidak dapat akses kamera. Pastikan kebenaran kamera dibenarkan.",
+        csvHeader: "Tarikh,Masa,Kod Barang,Nama Barang,Aktiviti,Catatan\n",
+        csvAll: "Semua"
+      }
+    };
+
+    function t(key) {
+      return i18n[currentLang][key] || i18n.en[key] || key;
+    }
+
+    function translateStatus(dbStatus) {
+      if (currentLang === 'en') {
+        if (dbStatus === 'Tersedia') return 'Available';
+        if (dbStatus === 'Dipinjam') return 'In Use';
+        if (dbStatus === 'Rosak') return 'Damaged';
+      }
+      return dbStatus;
+    }
+
+    function translateAction(dbAction) {
+      if (currentLang === 'en') {
+        const map = {
+          'PINJAM': 'BORROWED',
+          'PULANG': 'RETURNED',
+          'TAMBAH BARANG': 'ADDED TOOL',
+          'PADAM BARANG': 'DELETED TOOL',
+          'SELENGGARA': 'REPAIRED'
+        };
+        return map[dbAction] || dbAction;
+      }
+      return dbAction;
+    }
+
+    window.applyLanguage = function() {
+      document.documentElement.lang = currentLang;
+      document.getElementById('langBtn').innerText = currentLang.toUpperCase();
+
+      if (!isConnected) {
+        document.getElementById('syncStatus').innerText = t('connecting');
+      } else {
+        document.getElementById('syncStatus').innerText = t('syncActive');
+      }
+
+      document.getElementById('txtAdminBanner').innerText = t('adminBanner');
+      document.getElementById('btnChangePin').innerText = t('changePin');
+
+      document.getElementById('lblStatTotal').innerText = t('statTotal');
+      document.getElementById('lblStatAvailable').innerText = t('statAvailable');
+      document.getElementById('lblStatInUse').innerText = t('statInUse');
+      document.getElementById('lblStatDamaged').innerText = t('statDamaged');
+
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+      document.getElementById('btnAddTool').innerText = t('addToolBtn');
+
+      document.getElementById('flt-SEMUA').innerText = t('fltAll');
+      document.getElementById('flt-Tersedia').innerText = t('fltAvailable');
+      document.getElementById('flt-Dipinjam').innerText = t('fltInUse');
+      document.getElementById('flt-Rosak').innerText = t('fltDamaged');
+
+      document.getElementById('txtScanTitle').innerText = t('scanTitle');
+      document.getElementById('txtScanDesc').innerText = t('scanDesc');
+      document.getElementById('btnStartCam').innerText = t('startCam');
+      document.getElementById('btnStopCam').innerText = t('stopCam');
+      document.getElementById('lblManualCode').innerText = t('manualCodeLabel');
+      document.getElementById('manualCodeInput').placeholder = t('manualCodePlaceholder');
+      document.getElementById('btnManualOpen').innerText = t('openBtn');
+
+      document.getElementById('txtReportDesc').innerText = t('reportDesc');
+      document.getElementById('btnExportCsv').innerText = t('exportCsv');
+      document.getElementById('btnPrintPdf').innerText = t('printPdf');
+      document.getElementById('lblSelectDate').innerText = t('selectDate');
+      document.getElementById('btnToday').innerText = t('todayBtn');
+      document.getElementById('btnAllDates').innerText = t('allDatesBtn');
+      document.getElementById('thDateTime').innerText = t('thDateTime');
+      document.getElementById('thToolId').innerText = t('thToolId');
+      document.getElementById('thStatus').innerText = t('thStatus');
+      document.getElementById('thNotes').innerText = t('thNotes');
+
+      document.getElementById('navLblInventory').innerText = t('navInventory');
+      document.getElementById('navLblScan').innerText = t('navScan');
+      document.getElementById('navLblReport').innerText = t('navReport');
+
+      document.getElementById('txtAdminLoginTitle').innerText = t('adminLoginTitle');
+      document.getElementById('txtAdminLoginDesc').innerText = t('adminLoginDesc');
+      document.getElementById('adminPinInput').placeholder = t('adminPinPlaceholder');
+      document.getElementById('txtDefaultPinHint').innerHTML = t('defaultPinHint');
+      document.getElementById('btnCancelLogin').innerText = t('cancel');
+      document.getElementById('btnSubmitLogin').innerText = t('login');
+
+      document.getElementById('txtChangePinTitle').innerText = t('changePinTitle');
+      document.getElementById('txtChangePinDesc').innerText = t('changePinDesc');
+      document.getElementById('newAdminPinInput').placeholder = t('newPinPlaceholder');
+      document.getElementById('btnCancelPin').innerText = t('cancel');
+      document.getElementById('btnSavePin').innerText = t('savePin');
+
+      document.getElementById('txtAddToolTitle').innerText = t('addToolTitle');
+      document.getElementById('lblNewToolId').innerText = t('newToolIdLabel');
+      document.getElementById('lblNewToolName').innerText = t('newToolNameLabel');
+      document.getElementById('newToolName').placeholder = t('newToolNamePlaceholder');
+      document.getElementById('lblNewToolCat').innerText = t('newToolCatLabel');
+      document.getElementById('newToolCategory').placeholder = t('newToolCatPlaceholder');
+      document.getElementById('btnCancelAdd').innerText = t('cancel');
+      document.getElementById('btnSaveTool').innerText = t('saveTool');
+
+      document.getElementById('txtQrHint').innerText = t('qrHint');
+      document.getElementById('lblBorrower').innerText = t('borrowerLabel');
+      document.getElementById('borrowerInput').placeholder = t('borrowerPlaceholder');
+      document.getElementById('lblPurpose').innerText = t('purposeLabel');
+      document.getElementById('purposeInput').placeholder = t('purposePlaceholder');
+      document.getElementById('btnConfirmCheckout').innerText = t('confirmCheckout');
+      document.getElementById('lblReturnCond').innerText = t('returnCondLabel');
+      document.getElementById('optCondGood').innerText = t('optCondGood');
+      document.getElementById('optCondBad').innerText = t('optCondBad');
+      document.getElementById('btnConfirmCheckin').innerText = t('confirmCheckin');
+      document.getElementById('txtDamagedNotice').innerText = t('damagedNotice');
+      document.getElementById('btnRepairDone').innerText = t('repairDoneBtn');
+      document.getElementById('btnDeleteTool').innerText = t('deleteToolBtn');
+
+      updateAdminUI();
+      window.renderTools();
+      window.renderLogs();
+    };
+
+    window.toggleLanguage = function() {
+      currentLang = currentLang === 'en' ? 'ms' : 'en';
+      localStorage.setItem('skm_lang', currentLang);
+      window.applyLanguage();
+    };
+
+    // Set today's date on report filter
+    function getTodayISO() {
+      const now = new Date();
+      return new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
+    }
+    document.getElementById('reportDateFilter').value = getTodayISO();
+
+    // Monitor Admin PIN from Firestore
+    onSnapshot(doc(db, "settings", "admin"), (docSnap) => {
+      if (docSnap.exists() && docSnap.data().pin) {
+        storedAdminPin = docSnap.data().pin;
+      }
+    });
+
+    // Monitor Tools Collection (Real-Time Sync)
+    onSnapshot(collection(db, "tools"), (snapshot) => {
+      isConnected = true;
+      tools = [];
+      snapshot.forEach((docSnap) => {
+        tools.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      tools.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+      renderTools();
+
+      document.getElementById('syncDot').className = "w-2 h-2 rounded-full bg-emerald-400";
+      document.getElementById('syncStatus').innerText = t('syncActive');
+
+      if (pendingUrlToolId) {
+        const targetId = pendingUrlToolId.trim().toUpperCase();
+        pendingUrlToolId = null;
+        window.history.replaceState({}, document.title, window.location.pathname);
+        setTimeout(() => window.openToolAction(targetId), 150);
+      }
+    }, (err) => {
+      document.getElementById('syncDot').className = "w-2 h-2 rounded-full bg-rose-500";
+      document.getElementById('syncStatus').innerText = t('syncError');
+    });
+
+    // Monitor Logs Collection (Real-Time Sync)
+    const qLogs = query(collection(db, "logs"), orderBy("timestamp", "desc"), limit(300));
+    onSnapshot(qLogs, (snapshot) => {
+      logs = [];
+      snapshot.forEach((docSnap) => {
+        logs.push(docSnap.data());
+      });
+      renderLogs();
+    });
+
+    // Update UI based on Admin status
+    function updateAdminUI() {
+      const btn = document.getElementById('adminBtn');
+      const icon = document.getElementById('adminIcon');
+      const label = document.getElementById('adminLabel');
+      const banner = document.getElementById('adminBanner');
+      const btnAdd = document.getElementById('btnAddTool');
+
+      if (isAdmin) {
+        btn.className = "flex items-center gap-1.5 bg-amber-500 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm";
+        icon.innerText = "🔓";
+        label.innerText = t('adminExit');
+        banner.classList.remove('hidden');
+        btnAdd.classList.remove('hidden');
+      } else {
+        btn.className = "flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition";
+        icon.innerText = "🔒";
+        label.innerText = t('staffMode');
+        banner.classList.add('hidden');
+        btnAdd.classList.add('hidden');
+      }
+    }
+
+    window.toggleAdminAuth = function() {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem('skm_is_admin');
+        updateAdminUI();
+      } else {
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminLoginModal').classList.replace('hidden', 'flex');
+        setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+      }
+    };
+
+    window.verifyAdminLogin = function() {
+      const entered = document.getElementById('adminPinInput').value.trim();
+      if (entered === storedAdminPin) {
+        isAdmin = true;
+        sessionStorage.setItem('skm_is_admin', 'true');
+        updateAdminUI();
+        window.closeModal('adminLoginModal');
+      } else {
+        alert(t('alertWrongPin'));
+      }
+    };
+
+    window.openChangePinModal = function() {
+      document.getElementById('newAdminPinInput').value = '';
+      document.getElementById('changePinModal').classList.replace('hidden', 'flex');
+    };
+
+    window.saveNewAdminPin = async function() {
+      const newPin = document.getElementById('newAdminPinInput').value.trim();
+      if (newPin.length < 4) return alert(t('alertShortPin'));
+      await setDoc(doc(db, "settings", "admin"), { pin: newPin });
+      window.closeModal('changePinModal');
+      alert(t('alertPinSaved'));
+    };
+
+    window.switchTab = function(tabName) {
+      ['inventori', 'imbas', 'laporan'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        document.getElementById('nav-' + t).classList.replace('text-slate-900', 'text-slate-400');
+        document.getElementById('nav-' + t).classList.replace('font-bold', 'font-medium');
+      });
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.getElementById('nav-' + tabName).classList.replace('text-slate-400', 'text-slate-900');
+      document.getElementById('nav-' + tabName).classList.replace('font-medium', 'font-bold');
+      if (tabName !== 'imbas') window.stopScanner();
+    };
+
+    window.setFilter = function(flt) {
+      currentFilter = flt;
+      ['SEMUA', 'Tersedia', 'Dipinjam', 'Rosak'].forEach(f => {
+        const el = document.getElementById('flt-' + f);
+        if (f === flt) {
+          el.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white whitespace-nowrap";
+        } else {
+          el.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap";
+        }
+      });
+      window.renderTools();
+    };
+
+    window.renderTools = function() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const list = document.getElementById('toolsList');
+      list.innerHTML = '';
+
+      let tersedia = 0, dipinjam = 0, rosak = 0, shown = 0;
+
+      tools.forEach(item => {
+        if (item.status === 'Tersedia') tersedia++;
+        else if (item.status === 'Dipinjam') dipinjam++;
+        else rosak++;
+
+        const matchFilter = (currentFilter === 'SEMUA') || (item.status === currentFilter);
+        const matchSearch = item.name.toLowerCase().includes(q) ||
+                            item.id.toLowerCase().includes(q) ||
+                            (item.category && item.category.toLowerCase().includes(q)) ||
+                            (item.borrower && item.borrower.toLowerCase().includes(q));
+
+        if (matchFilter && matchSearch) {
+          shown++;
+          const badgeColor = item.status === 'Tersedia' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
+                            (item.status === 'Dipinjam' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200');
+
+          list.innerHTML += `
+            <div onclick="openToolAction('${item.id}')" class="bg-white p-3.5 rounded-xl shadow-xs border border-slate-200 hover:border-slate-300 flex justify-between items-center cursor-pointer active:scale-[0.99] transition">
+              <div class="pr-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${item.id}</span>
+                  <span class="text-[11px] text-slate-400 truncate">${item.category || t('generalCat')}</span>
+                </div>
+                <div class="font-bold text-slate-900 text-sm mt-1">${item.name}</div>
+                ${item.borrower ? `<div class="text-xs text-amber-700 mt-1">${t('borrowedBy')} <b>${item.borrower}</b> ${item.purpose ? `(${item.purpose})` : ''}</div>` : ''}
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${badgeColor}">${translateStatus(item.status)}</span>
+            </div>
+          `;
+        }
+      });
+
+      if (shown === 0) {
+        list.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-xs text-slate-400">
+          ${tools.length === 0 ? t('emptyDb') : t('noMatch')}
+        </div>`;
+      }
+
+      document.getElementById('stat-semua').innerText = tools.length;
+      document.getElementById('stat-tersedia').innerText = tersedia;
+      document.getElementById('stat-dipinjam').innerText = dipinjam;
+      document.getElementById('stat-rosak').innerText = rosak;
+    };
+
+    window.openAddModal = function() {
+      if (!isAdmin) return alert(t('alertAdminOnlyAdd'));
+      document.getElementById('newToolId').value = 'SKM-' + String(tools.length + 1).padStart(3, '0');
+      document.getElementById('newToolName').value = '';
+      document.getElementById('newToolCategory').value = '';
+      document.getElementById('addModal').classList.replace('hidden', 'flex');
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.replace('flex', 'hidden');
+    };
+
+    window.saveNewTool = async function() {
+      if (!isAdmin) return;
+      const id = document.getElementById('newToolId').value.trim().toUpperCase();
+      const name = document.getElementById('newToolName').value.trim();
+      const category = document.getElementById('newToolCategory').value.trim() || 'General';
+      if (!id || !name) return alert(t('alertFillIdName'));
+      if (tools.some(item => item.id === id)) return alert(t('alertIdExists'));
+
+      await setDoc(doc(db, "tools", id), { name, category, status: 'Tersedia', borrower: '', purpose: '' });
+      await addDoc(collection(db, "logs"), {
+        timestamp: Date.now(),
+        isoDate: getTodayISO(),
+        time: new Date().toLocaleTimeString('en-MY', {hour:'2-digit', minute:'2-digit'}),
+        date: new Date().toLocaleDateString('en-GB'),
+        toolId: id, toolName: name, action: 'ADDED TOOL', note: 'Registered by Admin'
+      });
+      window.closeModal('addModal');
+    };
+
+    window.openToolAction = function(id) {
+      const tool = tools.find(item => item.id === id);
+      if (!tool) return alert(t('alertNotFound').replace('{id}', id));
+
+      currentSelectedToolId = id;
+      document.getElementById('actToolId').innerText = tool.id;
+      document.getElementById('actToolName').innerText = tool.name;
+      document.getElementById('actToolStatusText').innerText = `${t('categoryPrefix')} ${tool.category || t('generalCat')} • ${t('statusPrefix')} ${translateStatus(tool.status)}`;
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const smartQrUrl = `${baseUrl}?alat=${encodeURIComponent(tool.id)}`;
+      const qrContainer = document.getElementById('qrcodeContainer');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, { text: smartQrUrl, width: 130, height: 130 });
+
+      document.getElementById('checkoutForm').classList.add('hidden');
+      document.getElementById('checkinForm').classList.add('hidden');
+      document.getElementById('repairForm').classList.add('hidden');
+
+      if (tool.status === 'Tersedia') {
+        document.getElementById('borrowerInput').value = '';
+        document.getElementById('purposeInput').value = '';
+        document.getElementById('checkoutForm').classList.remove('hidden');
+      } else if (tool.status === 'Dipinjam') {
+        document.getElementById('checkinForm').classList.remove('hidden');
+      } else {
+        document.getElementById('repairForm').classList.remove('hidden');
+        if (isAdmin) document.getElementById('btnRepairDone').classList.remove('hidden');
+        else document.getElementById('btnRepairDone').classList.add('hidden');
+      }
+
+      if (isAdmin) document.getElementById('adminDeleteZone').classList.remove('hidden');
+      else document.getElementById('adminDeleteZone').classList.add('hidden');
+
+      document.getElementById('actionModal').classList.replace('hidden', 'flex');
+    };
+
+    window.deleteCurrentTool = async function() {
+      if (!isAdmin) return;
+      const tool = tools.find(item => item.id === currentSelectedToolId);
+      if (!tool) return;
+      if (!confirm(t('confirmDelete').replace('{name}', tool.name).replace('{id}', tool.id))) return;
+
+      await deleteDoc(doc(db, "tools", tool.id));
+      await addDoc(collection(db, "logs"), {
+        timestamp: Date.now(),
+        isoDate: getTodayISO(),
+        time: new Date().toLocaleTimeString('en-MY', {hour:'2-digit', minute:'2-digit'}),
+        date: new Date().toLocaleDateString('en-GB'),
+        toolId: tool.id, toolName: tool.name, action: 'DELETED TOOL', note: 'Deleted by Admin'
+      });
+      window.closeModal('actionModal');
+    };
+
+    window.processTransaction = async function(type) {
+      const tool = tools.find(item => item.id === currentSelectedToolId);
+      if (!tool) return;
+
+      const timeStr = new Date().toLocaleTimeString('en-MY', {hour:'2-digit', minute:'2-digit'});
+      const dateStr = new Date().toLocaleDateString('en-GB');
+      const isoDate = getTodayISO();
+
+      if (type === 'CHECK-OUT') {
+        const borrower = document.getElementById('borrowerInput').value.trim();
+        const purpose = document.getElementById('purposeInput').value.trim();
+        if (!borrower) return alert(t('alertEnterBorrower'));
+        await setDoc(doc(db, "tools", tool.id), { ...tool, status: 'Dipinjam', borrower, purpose });
+        await addDoc(collection(db, "logs"), {
+          timestamp: Date.now(), isoDate, time: timeStr, date: dateStr,
+          toolId: tool.id, toolName: tool.name, action: 'BORROWED',
+          note: `By: ${borrower}${purpose ? ' • Location: ' + purpose : ''}`
+        });
+      } else if (type === 'CHECK-IN') {
+        const cond = document.getElementById('returnCondition').value;
+        const condLabel = cond === 'Tersedia' ? 'Available' : 'Damaged';
+        const prevBorrower = tool.borrower;
+        await setDoc(doc(db, "tools", tool.id), { ...tool, status: cond, borrower: '', purpose: '' });
+        await addDoc(collection(db, "logs"), {
+          timestamp: Date.now(), isoDate, time: timeStr, date: dateStr,
+          toolId: tool.id, toolName: tool.name, action: 'RETURNED',
+          note: `Returned by: ${prevBorrower} • Condition: ${condLabel}`
+        });
+      } else if (type === 'REPAIR-DONE') {
+        if (!isAdmin) return;
+        await setDoc(doc(db, "tools", tool.id), { ...tool, status: 'Tersedia' });
+        await addDoc(collection(db, "logs"), {
+          timestamp: Date.now(), isoDate, time: timeStr, date: dateStr,
+          toolId: tool.id, toolName: tool.name, action: 'REPAIRED',
+          note: 'Repair completed & ready for use (Admin)'
+        });
+      }
+
+      window.closeModal('actionModal');
+    };
+
+    window.startScanner = function() {
+      if (html5QrCode) return;
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          window.stopScanner();
+          window.handleScannedCode(decodedText);
+        }
+      ).catch(() => alert(t('alertCamError')));
+    };
+
+    window.stopScanner = function() {
+      if (html5QrCode) {
+        html5QrCode.stop().then(() => { html5QrCode.clear(); html5QrCode = null; }).catch(() => { html5QrCode = null; });
+      }
+    };
+
+    window.handleScannedCode = function(rawText) {
+      if (!rawText) return;
+      let code = rawText.trim();
+      if (code.includes('?alat=') || code.includes('&alat=')) {
+        try {
+          const urlObj = new URL(code);
+          code = urlObj.searchParams.get('alat') || code;
+        } catch (e) {}
+      }
+      window.openToolAction(code.toUpperCase());
+    };
+
+    window.setReportToday = function() {
+      document.getElementById('reportDateFilter').value = getTodayISO();
+      window.renderLogs();
+    };
+
+    window.renderLogs = function() {
+      const filterDate = document.getElementById('reportDateFilter').value;
+      const tbody = document.getElementById('logsTableBody');
+
+      const filteredLogs = filterDate ? logs.filter(l => l.isoDate === filterDate) : logs;
+
+      if (filteredLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">${t('noLogs')}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredLogs.map(l => {
+        const isBorrow = l.action === 'PINJAM' || l.action === 'BORROWED';
+        const isReturn = l.action === 'PULANG' || l.action === 'RETURNED';
+        const isDelete = l.action === 'PADAM BARANG' || l.action === 'DELETED TOOL';
+
+        const badgeStyle = isBorrow ? 'bg-amber-100 text-amber-800' :
+                          (isReturn ? 'bg-emerald-100 text-emerald-800' :
+                          (isDelete ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-800'));
+        return `
+          <tr>
+            <td class="p-3 whitespace-nowrap text-slate-500">${l.date}<br><b class="text-slate-800">${l.time}</b></td>
+            <td class="p-3 font-bold text-slate-900">${l.toolName}<br><span class="text-amber-700 text-[11px]">${l.toolId}</span></td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${badgeStyle}">${translateAction(l.action)}</span></td>
+            <td class="p-3 text-slate-600">${l.note}</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.exportCSV = function() {
+      const filterDate = document.getElementById('reportDateFilter').value;
+      const exportData = filterDate ? logs.filter(l => l.isoDate === filterDate) : logs;
+
+      let csv = t('csvHeader');
+      exportData.forEach(l => {
+        csv += `"${l.date}","${l.time}","${l.toolId}","${l.toolName}","${translateAction(l.action)}","${l.note}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Daily_Report_SKM_${filterDate || t('csvAll')}.csv`;
+      link.click();
+    };
+
+    // Initialize default English UI immediately
+    window.applyLanguage();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
