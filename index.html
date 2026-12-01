@@ -49,9 +49,12 @@
   <main class="max-w-4xl mx-auto p-4">
 
     <!-- Active Admin Mode Banner -->
-    <div id="adminBanner" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-900 px-3.5 py-2.5 rounded-xl mb-4 flex justify-between items-center text-xs no-print">
-      <span id="txtAdminBanner" class="font-semibold">🛡️ Admin Mode Active: You can add, delete & manage system settings.</span>
-      <button id="btnChangePin" onclick="openChangePinModal()" class="underline font-bold text-amber-800 ml-2 whitespace-nowrap">Change PIN</button>
+    <div id="adminBanner" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-900 px-3.5 py-2.5 rounded-xl mb-4 flex flex-wrap justify-between items-center gap-2 text-xs no-print">
+      <span id="txtAdminBanner" class="font-semibold">🛡️ Admin Mode Active: Manage tools, staff roster & system settings.</span>
+      <div class="flex items-center gap-3 ml-auto">
+        <button id="btnManageStaff" onclick="openStaffModal()" class="bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">👥 Manage Staff</button>
+        <button id="btnChangePin" onclick="openChangePinModal()" class="underline font-bold text-amber-800 whitespace-nowrap">Change PIN</button>
+      </div>
     </div>
 
     <!-- TAB 1: INVENTORY -->
@@ -118,13 +121,13 @@
       </div>
     </section>
 
-    <!-- TAB 3: DAILY DATA REPORT -->
+    <!-- TAB 3: DATA REPORT & ANALYTICS -->
     <section id="tab-laporan" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 class="font-bold text-lg text-slate-900">Daily Data Report</h2>
-            <p id="txtReportDesc" class="text-xs text-slate-500">Borrow, return & inventory management transaction logs</p>
+            <h2 id="txtReportTitle" class="font-bold text-lg text-slate-900">Usage Report & Monthly Summary</h2>
+            <p id="txtReportDesc" class="text-xs text-slate-500">Filter by day or month, review usage summary & export Excel (.CSV)</p>
           </div>
           <div class="flex gap-2 no-print">
             <button id="btnExportCsv" onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm">Export Excel (.CSV)</button>
@@ -132,15 +135,42 @@
           </div>
         </div>
 
-        <!-- Date Filter -->
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 no-print">
-          <label id="lblSelectDate" class="text-xs font-semibold text-slate-600">Select Date:</label>
-          <input type="date" id="reportDateFilter" onchange="renderLogs()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50">
-          <button id="btnToday" onclick="setReportToday()" class="bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-lg text-xs font-bold">Today</button>
-          <button id="btnAllDates" onclick="document.getElementById('reportDateFilter').value=''; renderLogs();" class="bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold">All Dates</button>
+        <!-- Daily & Monthly Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-100 no-print">
+          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <label id="lblSelectDate" class="text-xs font-bold text-slate-700 whitespace-nowrap">Day:</label>
+            <input type="date" id="reportDateFilter" onchange="onDateFilterChange()" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white">
+            <button id="btnToday" onclick="setReportToday()" class="bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap">Today</button>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <label id="lblSelectMonth" class="text-xs font-bold text-slate-700 whitespace-nowrap">Month:</label>
+            <input type="month" id="reportMonthFilter" onchange="onMonthFilterChange()" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white">
+            <button id="btnThisMonth" onclick="setReportThisMonth()" class="bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap">This Month</button>
+            <button id="btnAllDates" onclick="clearReportFilters()" class="bg-slate-200 text-slate-700 px-2 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">All</button>
+          </div>
         </div>
       </div>
 
+      <!-- Summary Analytics Cards (Reflects Selected Day / Month) -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+          <div id="lblSumBorrows" class="text-[11px] font-semibold text-slate-500">Total Borrows</div>
+          <div id="sumTotalBorrows" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
+          <div id="sumReturnRate" class="text-[10px] text-emerald-600 font-semibold mt-0.5">0 Returned</div>
+        </div>
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+          <div id="lblSumTopTool" class="text-[11px] font-semibold text-slate-500">Most Used Tool</div>
+          <div id="sumTopToolName" class="text-xs font-extrabold text-slate-900 mt-1 truncate">-</div>
+          <div id="sumTopToolCount" class="text-[10px] text-amber-700 font-semibold mt-0.5">0 times</div>
+        </div>
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+          <div id="lblSumTopStaff" class="text-[11px] font-semibold text-slate-500">Most Active Staff</div>
+          <div id="sumTopStaffName" class="text-xs font-extrabold text-slate-900 mt-1 truncate">-</div>
+          <div id="sumTopStaffCount" class="text-[10px] text-blue-700 font-semibold mt-0.5">0 borrows</div>
+        </div>
+      </div>
+
+      <!-- Logs Table -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
@@ -169,7 +199,7 @@
       <span class="text-lg">📷</span><span id="navLblScan">Scan QR</span>
     </button>
     <button onclick="switchTab('laporan')" id="nav-laporan" class="flex flex-col items-center text-slate-400 text-xs font-medium">
-      <span class="text-lg">📊</span><span id="navLblReport">Daily Report</span>
+      <span class="text-lg">📊</span><span id="navLblReport">Reports</span>
     </button>
   </nav>
 
@@ -179,7 +209,7 @@
       <div class="text-center">
         <div class="w-12 h-12 bg-slate-900 text-amber-400 rounded-2xl flex items-center justify-center text-xl mx-auto mb-2">🛡️</div>
         <h3 id="txtAdminLoginTitle" class="font-bold text-lg text-slate-900">Admin Account Access</h3>
-        <p id="txtAdminLoginDesc" class="text-xs text-slate-500 mt-0.5">Enter Admin Password / PIN to add or delete tools</p>
+        <p id="txtAdminLoginDesc" class="text-xs text-slate-500 mt-0.5">Enter Admin Password / PIN to manage tools & staff</p>
       </div>
       <div>
         <input type="password" id="adminPinInput" placeholder="Enter Admin PIN..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500">
@@ -189,6 +219,31 @@
         <button id="btnCancelLogin" onclick="closeModal('adminLoginModal')" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Cancel</button>
         <button id="btnSubmitLogin" onclick="verifyAdminLogin()" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-600">Login</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Manage Staff Roster Modal (Admin Only) -->
+  <div id="staffModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 id="txtStaffModalTitle" class="font-bold text-lg text-slate-900">Manage Staff Roster</h3>
+          <p id="txtStaffModalDesc" class="text-xs text-slate-500">Registered staff will appear in the borrow dropdown list</p>
+        </div>
+        <button onclick="closeModal('staffModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <!-- Add New Staff Form -->
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="newStaffName" placeholder="Staff Full Name..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+          <input type="text" id="newStaffRole" placeholder="Shift / Role (e.g. Morning Tech)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+        </div>
+        <button id="btnAddStaff" onclick="addNewStaff()" class="w-full bg-slate-900 text-amber-400 font-bold py-2 rounded-lg text-xs">+ Add Staff to List</button>
+      </div>
+
+      <!-- Registered Staff List -->
+      <div id="staffRosterList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
     </div>
   </div>
 
@@ -230,7 +285,7 @@
 
   <!-- Action Borrow / Return & QR Modal -->
   <div id="actionModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-40">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-start">
         <div>
           <span id="actToolId" class="text-xs font-extrabold bg-slate-900 text-amber-400 px-2.5 py-0.5 rounded-md"></span>
@@ -249,8 +304,9 @@
       <!-- Check-Out Form -->
       <div id="checkoutForm" class="space-y-2.5 hidden">
         <div>
-          <label id="lblBorrower" class="text-xs font-bold text-slate-700">Borrower Name (Staff):</label>
-          <input type="text" id="borrowerInput" placeholder="Enter your name..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1">
+          <label id="lblBorrower" class="text-xs font-bold text-slate-700">Select Staff Name:</label>
+          <select id="borrowerSelect" onchange="onBorrowerSelectChange()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 bg-white font-medium text-slate-800"></select>
+          <input type="text" id="borrowerInput" placeholder="Enter staff name..." class="hidden w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-2">
         </div>
         <div>
           <label id="lblPurpose" class="text-xs font-bold text-slate-700">Work Location / Purpose (Optional):</label>
@@ -302,6 +358,7 @@
 
     let tools = [];
     let logs = [];
+    let staffList = [];
     let currentFilter = 'SEMUA';
     let isAdmin = sessionStorage.getItem('skm_is_admin') === 'true';
     let storedAdminPin = 'SKM2026';
@@ -320,7 +377,8 @@
         syncError: "Connection Error",
         staffMode: "Staff Mode",
         adminExit: "Admin (Exit)",
-        adminBanner: "🛡️ Admin Mode Active: You can add, delete & manage system settings.",
+        adminBanner: "🛡️ Admin Mode Active: Manage tools, staff roster & system settings.",
+        manageStaffBtn: "👥 Manage Staff",
         changePin: "Change PIN",
         statTotal: "Total",
         statAvailable: "Available",
@@ -339,25 +397,40 @@
         manualCodeLabel: "Or Enter Tool ID Code Manually:",
         manualCodePlaceholder: "Example: SKM-001",
         openBtn: "Open",
-        reportDesc: "Borrow, return & inventory management transaction logs",
+        reportTitle: "Usage Report & Monthly Summary",
+        reportDesc: "Filter by day or month, review usage summary & export Excel (.CSV)",
         exportCsv: "Export Excel (.CSV)",
         printPdf: "Print / PDF",
-        selectDate: "Select Date:",
+        selectDate: "Day:",
         todayBtn: "Today",
-        allDatesBtn: "All Dates",
+        selectMonth: "Month:",
+        thisMonthBtn: "This Month",
+        allDatesBtn: "All",
+        sumBorrows: "Total Borrows",
+        sumReturnedSuffix: "Returned",
+        sumTopTool: "Most Used Tool",
+        sumTopStaff: "Most Active Staff",
+        timesSuffix: "times",
+        borrowsSuffix: "borrows",
         thDateTime: "Date & Time",
         thToolId: "Tool (ID Code)",
         thStatus: "Status",
         thNotes: "Borrower / Notes",
         navInventory: "Inventory",
         navScan: "Scan QR",
-        navReport: "Daily Report",
+        navReport: "Reports",
         adminLoginTitle: "Admin Account Access",
-        adminLoginDesc: "Enter Admin Password / PIN to add or delete tools",
+        adminLoginDesc: "Enter Admin Password / PIN to manage tools & staff",
         adminPinPlaceholder: "Enter Admin PIN...",
         defaultPinHint: "First-time default PIN: <b>SKM2026</b>",
         cancel: "Cancel",
         login: "Login",
+        staffModalTitle: "Manage Staff Roster",
+        staffModalDesc: "Registered staff will appear in the borrow dropdown list",
+        staffNamePlaceholder: "Staff Full Name...",
+        staffRolePlaceholder: "Shift / Role (e.g. Morning Tech)",
+        addStaffBtn: "+ Add Staff to List",
+        noStaffYet: "No permanent staff added yet. Add staff names above.",
         changePinTitle: "Change System Admin PIN",
         changePinDesc: "This new PIN will sync immediately to the cloud for all administrators.",
         newPinPlaceholder: "Enter new PIN...",
@@ -370,8 +443,10 @@
         newToolCatPlaceholder: "Example: Rack B - Mechanical / Zone P1",
         saveTool: "Save Tool",
         qrHint: "Scan this QR with the app or your phone's default camera",
-        borrowerLabel: "Borrower Name (Staff):",
-        borrowerPlaceholder: "Enter your name...",
+        borrowerLabel: "Select Staff Name:",
+        selectStaffPlaceholder: "-- Select Staff Name --",
+        otherStaffOption: "✏️ Other / Type Name Manually...",
+        borrowerPlaceholder: "Enter staff name...",
         purposeLabel: "Work Location / Purpose (Optional):",
         purposePlaceholder: "Example: Level B2 - Barrier Gate Repair",
         confirmCheckout: "Confirm Borrow Tool (Check-Out)",
@@ -388,7 +463,7 @@
         statusPrefix: "Status:",
         emptyDb: "No tools registered yet. Log in as <b>Admin</b> to start adding tools.",
         noMatch: "No tools match your search or filter.",
-        noLogs: "No activity records found for this date.",
+        noLogs: "No activity records found for the selected period.",
         alertWrongPin: "Incorrect Admin PIN! Please try again.",
         alertShortPin: "Please enter at least 4 characters for the new PIN.",
         alertPinSaved: "Admin PIN updated successfully!",
@@ -397,10 +472,12 @@
         alertIdExists: "This Tool ID already exists!",
         alertNotFound: "Tool with code {id} was not found.",
         confirmDelete: "Permanently delete \"{name}\" ({id})?",
-        alertEnterBorrower: "Please enter the borrower's name.",
+        confirmDeleteStaff: "Remove \"{name}\" from the staff roster?",
+        alertEnterStaffName: "Please enter the staff name.",
+        alertSelectBorrower: "Please select or enter the borrower's name.",
         alertCamError: "Unable to access camera. Please ensure camera permissions are enabled.",
         csvHeader: "Date,Time,Tool ID,Tool Name,Activity,Notes\n",
-        csvAll: "All"
+        csvAll: "All_Records"
       },
       ms: {
         connecting: "Menyambung Cloud...",
@@ -408,7 +485,8 @@
         syncError: "Ralat Sambungan",
         staffMode: "Mod Staf",
         adminExit: "Admin (Keluar)",
-        adminBanner: "🛡️ Mod Admin Aktif: Anda boleh menambah, memadam & mengurus tetapan sistem.",
+        adminBanner: "🛡️ Mod Admin Aktif: Urus peralatan, senarai staf & tetapan sistem.",
+        manageStaffBtn: "👥 Urus Staf",
         changePin: "Tukar PIN",
         statTotal: "Jumlah",
         statAvailable: "Tersedia",
@@ -427,25 +505,40 @@
         manualCodeLabel: "Atau Masukkan Kod ID Barang Secara Manual:",
         manualCodePlaceholder: "Contoh: SKM-001",
         openBtn: "Buka",
-        reportDesc: "Rekod transaksi pinjam, pulang & pengurusan inventori",
+        reportTitle: "Laporan Penggunaan & Ringkasan Bulanan",
+        reportDesc: "Tapis ikut hari atau bulan, semak ringkasan penggunaan & eksport Excel (.CSV)",
         exportCsv: "Eksport Excel (.CSV)",
         printPdf: "Cetak / PDF",
-        selectDate: "Pilih Tarikh:",
+        selectDate: "Hari:",
         todayBtn: "Hari Ini",
-        allDatesBtn: "Semua Tarikh",
+        selectMonth: "Bulan:",
+        thisMonthBtn: "Bulan Ini",
+        allDatesBtn: "Semua",
+        sumBorrows: "Jumlah Pinjaman",
+        sumReturnedSuffix: "Dipulangkan",
+        sumTopTool: "Alat Paling Kerap",
+        sumTopStaff: "Staf Paling Aktif",
+        timesSuffix: "kali",
+        borrowsSuffix: "pinjaman",
         thDateTime: "Tarikh & Masa",
         thToolId: "Barang (Kod ID)",
         thStatus: "Status",
         thNotes: "Peminjam / Catatan",
         navInventory: "Inventori",
         navScan: "Imbas QR",
-        navReport: "Daily Report",
+        navReport: "Laporan",
         adminLoginTitle: "Akses Akaun Admin",
-        adminLoginDesc: "Masukkan Kata Laluan / PIN Admin untuk menambah atau memadam barang",
+        adminLoginDesc: "Masukkan Kata Laluan / PIN Admin untuk mengurus barang & staf",
         adminPinPlaceholder: "Masukkan PIN Admin...",
         defaultPinHint: "PIN lalai pertama kali: <b>SKM2026</b>",
         cancel: "Batal",
         login: "Log Masuk",
+        staffModalTitle: "Urus Senarai Nama Staf",
+        staffModalDesc: "Staf berdaftar akan dipaparkan dalam senarai pilihan (dropdown) semasa meminjam",
+        staffNamePlaceholder: "Nama Penuh Staf...",
+        staffRolePlaceholder: "Syif / Jawatan (cth: Juruteknik Pagi)",
+        addStaffBtn: "+ Tambah Staf ke Senarai",
+        noStaffYet: "Belum ada nama staf tetap didaftarkan. Sila tambah di atas.",
         changePinTitle: "Tukar PIN Admin Sistem",
         changePinDesc: "PIN baharu ini akan diselaraskan terus ke awan untuk semua pentadbir.",
         newPinPlaceholder: "Masukkan PIN baharu...",
@@ -458,8 +551,10 @@
         newToolCatPlaceholder: "Contoh: Rak B - Mekanikal / Zon P1",
         saveTool: "Simpan Barang",
         qrHint: "Imbas QR ini dengan aplikasi atau kamera biasa telefon",
-        borrowerLabel: "Nama Peminjam (Staf):",
-        borrowerPlaceholder: "Masukkan nama anda...",
+        borrowerLabel: "Pilih Nama Staf:",
+        selectStaffPlaceholder: "-- Pilih Nama Staf --",
+        otherStaffOption: "✏️ Lain-lain / Taip Nama Manual...",
+        borrowerPlaceholder: "Masukkan nama staf...",
         purposeLabel: "Lokasi Kerja / Tujuan (Pilihan):",
         purposePlaceholder: "Contoh: Aras B2 - Baiki Palang",
         confirmCheckout: "Sahkan Pinjam Barang (Check-Out)",
@@ -476,7 +571,7 @@
         statusPrefix: "Status:",
         emptyDb: "Belum ada barang didaftarkan. Log masuk sebagai <b>Admin</b> untuk mula menambah barang.",
         noMatch: "Tiada barang sepadan dengan carian atau penapis ini.",
-        noLogs: "Tiada rekod aktiviti pada tarikh ini.",
+        noLogs: "Tiada rekod aktiviti dalam tempoh yang dipilih.",
         alertWrongPin: "PIN Admin salah! Sila cuba lagi.",
         alertShortPin: "Sila masukkan sekurang-kurangnya 4 aksara untuk PIN baharu.",
         alertPinSaved: "PIN Admin berjaya dikemaskini!",
@@ -485,10 +580,12 @@
         alertIdExists: "Kod ID ini sudah wujud!",
         alertNotFound: "Barang dengan kod {id} tidak dijumpai.",
         confirmDelete: "Padam \"{name}\" ({id}) secara kekal?",
-        alertEnterBorrower: "Sila masukkan nama peminjam.",
+        confirmDeleteStaff: "Padam \"{name}\" daripada senarai staf?",
+        alertEnterStaffName: "Sila masukkan nama staf.",
+        alertSelectBorrower: "Sila pilih atau masukkan nama peminjam.",
         alertCamError: "Tidak dapat akses kamera. Pastikan kebenaran kamera dibenarkan.",
         csvHeader: "Tarikh,Masa,Kod Barang,Nama Barang,Aktiviti,Catatan\n",
-        csvAll: "Semua"
+        csvAll: "Semua_Rekod"
       }
     };
 
@@ -523,13 +620,9 @@
       document.documentElement.lang = currentLang;
       document.getElementById('langBtn').innerText = currentLang.toUpperCase();
 
-      if (!isConnected) {
-        document.getElementById('syncStatus').innerText = t('connecting');
-      } else {
-        document.getElementById('syncStatus').innerText = t('syncActive');
-      }
-
+      document.getElementById('syncStatus').innerText = isConnected ? t('syncActive') : t('connecting');
       document.getElementById('txtAdminBanner').innerText = t('adminBanner');
+      document.getElementById('btnManageStaff').innerText = t('manageStaffBtn');
       document.getElementById('btnChangePin').innerText = t('changePin');
 
       document.getElementById('lblStatTotal').innerText = t('statTotal');
@@ -553,12 +646,20 @@
       document.getElementById('manualCodeInput').placeholder = t('manualCodePlaceholder');
       document.getElementById('btnManualOpen').innerText = t('openBtn');
 
+      document.getElementById('txtReportTitle').innerText = t('reportTitle');
       document.getElementById('txtReportDesc').innerText = t('reportDesc');
       document.getElementById('btnExportCsv').innerText = t('exportCsv');
       document.getElementById('btnPrintPdf').innerText = t('printPdf');
       document.getElementById('lblSelectDate').innerText = t('selectDate');
       document.getElementById('btnToday').innerText = t('todayBtn');
+      document.getElementById('lblSelectMonth').innerText = t('selectMonth');
+      document.getElementById('btnThisMonth').innerText = t('thisMonthBtn');
       document.getElementById('btnAllDates').innerText = t('allDatesBtn');
+
+      document.getElementById('lblSumBorrows').innerText = t('sumBorrows');
+      document.getElementById('lblSumTopTool').innerText = t('sumTopTool');
+      document.getElementById('lblSumTopStaff').innerText = t('sumTopStaff');
+
       document.getElementById('thDateTime').innerText = t('thDateTime');
       document.getElementById('thToolId').innerText = t('thToolId');
       document.getElementById('thStatus').innerText = t('thStatus');
@@ -574,6 +675,12 @@
       document.getElementById('txtDefaultPinHint').innerHTML = t('defaultPinHint');
       document.getElementById('btnCancelLogin').innerText = t('cancel');
       document.getElementById('btnSubmitLogin').innerText = t('login');
+
+      document.getElementById('txtStaffModalTitle').innerText = t('staffModalTitle');
+      document.getElementById('txtStaffModalDesc').innerText = t('staffModalDesc');
+      document.getElementById('newStaffName').placeholder = t('staffNamePlaceholder');
+      document.getElementById('newStaffRole').placeholder = t('staffRolePlaceholder');
+      document.getElementById('btnAddStaff').innerText = t('addStaffBtn');
 
       document.getElementById('txtChangePinTitle').innerText = t('changePinTitle');
       document.getElementById('txtChangePinDesc').innerText = t('changePinDesc');
@@ -607,6 +714,7 @@
       updateAdminUI();
       window.renderTools();
       window.renderLogs();
+      window.renderStaffRoster();
     };
 
     window.toggleLanguage = function() {
@@ -615,7 +723,6 @@
       window.applyLanguage();
     };
 
-    // Set today's date on report filter
     function getTodayISO() {
       const now = new Date();
       return new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
@@ -627,6 +734,16 @@
       if (docSnap.exists() && docSnap.data().pin) {
         storedAdminPin = docSnap.data().pin;
       }
+    });
+
+    // Monitor Staff Roster Collection (Real-Time Sync)
+    onSnapshot(collection(db, "staff"), (snapshot) => {
+      staffList = [];
+      snapshot.forEach((docSnap) => {
+        staffList.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      staffList.sort((a, b) => a.name.localeCompare(b.name));
+      window.renderStaffRoster();
     });
 
     // Monitor Tools Collection (Real-Time Sync)
@@ -654,7 +771,7 @@
     });
 
     // Monitor Logs Collection (Real-Time Sync)
-    const qLogs = query(collection(db, "logs"), orderBy("timestamp", "desc"), limit(300));
+    const qLogs = query(collection(db, "logs"), orderBy("timestamp", "desc"), limit(1000));
     onSnapshot(qLogs, (snapshot) => {
       logs = [];
       snapshot.forEach((docSnap) => {
@@ -663,7 +780,6 @@
       renderLogs();
     });
 
-    // Update UI based on Admin status
     function updateAdminUI() {
       const btn = document.getElementById('adminBtn');
       const icon = document.getElementById('adminIcon');
@@ -708,6 +824,50 @@
       } else {
         alert(t('alertWrongPin'));
       }
+    };
+
+    // Staff Roster Management (Admin)
+    window.openStaffModal = function() {
+      if (!isAdmin) return;
+      document.getElementById('newStaffName').value = '';
+      document.getElementById('newStaffRole').value = '';
+      window.renderStaffRoster();
+      document.getElementById('staffModal').classList.replace('hidden', 'flex');
+    };
+
+    window.addNewStaff = async function() {
+      if (!isAdmin) return;
+      const name = document.getElementById('newStaffName').value.trim();
+      const role = document.getElementById('newStaffRole').value.trim();
+      if (!name) return alert(t('alertEnterStaffName'));
+
+      await addDoc(collection(db, "staff"), { name, role });
+      document.getElementById('newStaffName').value = '';
+      document.getElementById('newStaffRole').value = '';
+    };
+
+    window.deleteStaffMember = async function(id, name) {
+      if (!isAdmin) return;
+      if (!confirm(t('confirmDeleteStaff').replace('{name}', name))) return;
+      await deleteDoc(doc(db, "staff", id));
+    };
+
+    window.renderStaffRoster = function() {
+      const container = document.getElementById('staffRosterList');
+      if (!container) return;
+      if (staffList.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-4">${t('noStaffYet')}</div>`;
+        return;
+      }
+      container.innerHTML = staffList.map(s => `
+        <div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <div>
+            <div class="text-xs font-bold text-slate-900">${s.name}</div>
+            ${s.role ? `<div class="text-[11px] text-slate-500">${s.role}</div>` : ''}
+          </div>
+          <button onclick="deleteStaffMember('${s.id}', '${s.name.replace(/'/g, "\\'")}')" class="text-rose-600 hover:bg-rose-100 px-2 py-1 rounded-lg text-xs font-bold">✕</button>
+        </div>
+      `).join('');
     };
 
     window.openChangePinModal = function() {
@@ -830,6 +990,40 @@
       window.closeModal('addModal');
     };
 
+    // Populate Borrower Dropdown & Manual Fallback
+    function populateBorrowerDropdown() {
+      const sel = document.getElementById('borrowerSelect');
+      const inp = document.getElementById('borrowerInput');
+      inp.value = '';
+
+      if (staffList.length === 0) {
+        sel.classList.add('hidden');
+        inp.classList.remove('hidden');
+      } else {
+        sel.classList.remove('hidden');
+        inp.classList.add('hidden');
+        let html = `<option value="">${t('selectStaffPlaceholder')}</option>`;
+        staffList.forEach(s => {
+          const label = s.role ? `${s.name} (${s.role})` : s.name;
+          html += `<option value="${s.name}">${label}</option>`;
+        });
+        html += `<option value="__OTHER__">${t('otherStaffOption')}</option>`;
+        sel.innerHTML = html;
+      }
+    }
+
+    window.onBorrowerSelectChange = function() {
+      const sel = document.getElementById('borrowerSelect');
+      const inp = document.getElementById('borrowerInput');
+      if (sel.value === '__OTHER__') {
+        inp.classList.remove('hidden');
+        inp.focus();
+      } else {
+        inp.classList.add('hidden');
+        inp.value = '';
+      }
+    };
+
     window.openToolAction = function(id) {
       const tool = tools.find(item => item.id === id);
       if (!tool) return alert(t('alertNotFound').replace('{id}', id));
@@ -850,7 +1044,7 @@
       document.getElementById('repairForm').classList.add('hidden');
 
       if (tool.status === 'Tersedia') {
-        document.getElementById('borrowerInput').value = '';
+        populateBorrowerDropdown();
         document.getElementById('purposeInput').value = '';
         document.getElementById('checkoutForm').classList.remove('hidden');
       } else if (tool.status === 'Dipinjam') {
@@ -893,13 +1087,17 @@
       const isoDate = getTodayISO();
 
       if (type === 'CHECK-OUT') {
-        const borrower = document.getElementById('borrowerInput').value.trim();
+        const selVal = document.getElementById('borrowerSelect').value;
+        const inpVal = document.getElementById('borrowerInput').value.trim();
+        const borrower = (staffList.length === 0 || selVal === '__OTHER__') ? inpVal : selVal;
         const purpose = document.getElementById('purposeInput').value.trim();
-        if (!borrower) return alert(t('alertEnterBorrower'));
+        if (!borrower) return alert(t('alertSelectBorrower'));
+
         await setDoc(doc(db, "tools", tool.id), { ...tool, status: 'Dipinjam', borrower, purpose });
         await addDoc(collection(db, "logs"), {
           timestamp: Date.now(), isoDate, time: timeStr, date: dateStr,
           toolId: tool.id, toolName: tool.name, action: 'BORROWED',
+          borrowerName: borrower,
           note: `By: ${borrower}${purpose ? ' • Location: ' + purpose : ''}`
         });
       } else if (type === 'CHECK-IN') {
@@ -910,6 +1108,7 @@
         await addDoc(collection(db, "logs"), {
           timestamp: Date.now(), isoDate, time: timeStr, date: dateStr,
           toolId: tool.id, toolName: tool.name, action: 'RETURNED',
+          borrowerName: prevBorrower,
           note: `Returned by: ${prevBorrower} • Condition: ${condLabel}`
         });
       } else if (type === 'REPAIR-DONE') {
@@ -956,16 +1155,92 @@
       window.openToolAction(code.toUpperCase());
     };
 
-    window.setReportToday = function() {
-      document.getElementById('reportDateFilter').value = getTodayISO();
+    // Report Filtering & Monthly Summary Analytics
+    window.onDateFilterChange = function() {
+      if (document.getElementById('reportDateFilter').value) {
+        document.getElementById('reportMonthFilter').value = '';
+      }
       window.renderLogs();
     };
 
-    window.renderLogs = function() {
-      const filterDate = document.getElementById('reportDateFilter').value;
-      const tbody = document.getElementById('logsTableBody');
+    window.onMonthFilterChange = function() {
+      if (document.getElementById('reportMonthFilter').value) {
+        document.getElementById('reportDateFilter').value = '';
+      }
+      window.renderLogs();
+    };
 
-      const filteredLogs = filterDate ? logs.filter(l => l.isoDate === filterDate) : logs;
+    window.setReportToday = function() {
+      document.getElementById('reportDateFilter').value = getTodayISO();
+      document.getElementById('reportMonthFilter').value = '';
+      window.renderLogs();
+    };
+
+    window.setReportThisMonth = function() {
+      document.getElementById('reportDateFilter').value = '';
+      document.getElementById('reportMonthFilter').value = getTodayISO().slice(0, 7);
+      window.renderLogs();
+    };
+
+    window.clearReportFilters = function() {
+      document.getElementById('reportDateFilter').value = '';
+      document.getElementById('reportMonthFilter').value = '';
+      window.renderLogs();
+    };
+
+    function getFilteredLogs() {
+      const filterDate = document.getElementById('reportDateFilter').value;
+      const filterMonth = document.getElementById('reportMonthFilter').value;
+      if (filterDate) return logs.filter(l => l.isoDate === filterDate);
+      if (filterMonth) return logs.filter(l => l.isoDate && l.isoDate.startsWith(filterMonth));
+      return logs;
+    }
+
+    function updateReportSummary(filteredLogs) {
+      let borrowCount = 0;
+      let returnCount = 0;
+      const toolCounts = {};
+      const staffCounts = {};
+
+      filteredLogs.forEach(l => {
+        const isBorrow = l.action === 'PINJAM' || l.action === 'BORROWED';
+        const isReturn = l.action === 'PULANG' || l.action === 'RETURNED';
+
+        if (isBorrow) {
+          borrowCount++;
+          const tKey = `${l.toolName} (${l.toolId})`;
+          toolCounts[tKey] = (toolCounts[tKey] || 0) + 1;
+
+          // Extract borrower name from structured field or legacy note
+          let bName = l.borrowerName || '';
+          if (!bName && l.note) {
+            const match = l.note.match(/(?:By:|Oleh:)\s*([^•]+)/i);
+            if (match) bName = match[1].trim();
+          }
+          if (bName) {
+            staffCounts[bName] = (staffCounts[bName] || 0) + 1;
+          }
+        } else if (isReturn) {
+          returnCount++;
+        }
+      });
+
+      document.getElementById('sumTotalBorrows').innerText = borrowCount;
+      document.getElementById('sumReturnRate').innerText = `${returnCount} ${t('sumReturnedSuffix')}`;
+
+      const topToolEntry = Object.entries(toolCounts).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('sumTopToolName').innerText = topToolEntry ? topToolEntry[0] : '-';
+      document.getElementById('sumTopToolCount').innerText = topToolEntry ? `${topToolEntry[1]} ${t('timesSuffix')}` : `0 ${t('timesSuffix')}`;
+
+      const topStaffEntry = Object.entries(staffCounts).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('sumTopStaffName').innerText = topStaffEntry ? topStaffEntry[0] : '-';
+      document.getElementById('sumTopStaffCount').innerText = topStaffEntry ? `${topStaffEntry[1]} ${t('borrowsSuffix')}` : `0 ${t('borrowsSuffix')}`;
+    }
+
+    window.renderLogs = function() {
+      const tbody = document.getElementById('logsTableBody');
+      const filteredLogs = getFilteredLogs();
+      updateReportSummary(filteredLogs);
 
       if (filteredLogs.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">${t('noLogs')}</td></tr>`;
@@ -993,7 +1268,9 @@
 
     window.exportCSV = function() {
       const filterDate = document.getElementById('reportDateFilter').value;
-      const exportData = filterDate ? logs.filter(l => l.isoDate === filterDate) : logs;
+      const filterMonth = document.getElementById('reportMonthFilter').value;
+      const exportData = getFilteredLogs();
+      const periodTag = filterDate || filterMonth || t('csvAll');
 
       let csv = t('csvHeader');
       exportData.forEach(l => {
@@ -1002,11 +1279,10 @@
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Daily_Report_SKM_${filterDate || t('csvAll')}.csv`;
+      link.download = `SKM_Tool_Report_${periodTag}.csv`;
       link.click();
     };
 
-    // Initialize default English UI immediately
     window.applyLanguage();
 
     if ('serviceWorker' in navigator) {
