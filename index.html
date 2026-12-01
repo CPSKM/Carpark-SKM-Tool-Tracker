@@ -7,38 +7,105 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f172a">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Built-in Aesthetic Background Themes */
+    body.bg-theme-grid {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(15, 23, 42, 0.08) 0px, transparent 50%),
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
+      background-attachment: fixed;
+    }
+    html.dark body.bg-theme-grid {
+      background-color: #020617;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.16) 0px, transparent 55%),
+        radial-gradient(at 100% 100%, rgba(30, 41, 59, 0.7) 0px, transparent 55%),
+        radial-gradient(#1e293b 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
+      background-attachment: fixed;
+    }
+
+    body.bg-theme-blueprint {
+      background-color: #eff6ff;
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-attachment: fixed;
+    }
+    html.dark body.bg-theme-blueprint {
+      background-color: #060d1f;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-attachment: fixed;
+    }
+
+    body.bg-theme-amber {
+      background: linear-gradient(135deg, #fefce8 0%, #f1f5f9 50%, #e2e8f0 100%);
+      background-attachment: fixed;
+    }
+    html.dark body.bg-theme-amber {
+      background: linear-gradient(135deg, #1c1917 0%, #0f172a 55%, #020617 100%);
+      background-attachment: fixed;
+    }
+
+    body.bg-theme-custom {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
     @media print {
       .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 pb-24">
+<body class="bg-theme-grid text-slate-800 dark:text-slate-100 pb-24 min-h-screen">
 
   <!-- Top Header -->
-  <header class="bg-slate-900 text-white px-4 py-3.5 shadow-lg sticky top-0 z-30 no-print border-b border-slate-800">
+  <header class="bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-md text-white px-4 py-3.5 shadow-lg sticky top-0 z-30 no-print border-b border-slate-800">
     <div class="max-w-4xl mx-auto flex justify-between items-center gap-2">
-      <div class="flex items-center gap-2.5">
-        <img src="./logo.png" alt="Logo SKM" class="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shadow-sm">
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Carpark SKM Tool Tracking</h1>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./logo.png" alt="Logo SKM" class="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shadow-sm shrink-0">
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-bold tracking-tight leading-tight truncate">Carpark SKM Tool Tracking</h1>
           <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="syncStatus" class="text-[11px] text-slate-300 font-medium">Connecting Cloud...</span>
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <span id="syncStatus" class="text-[11px] text-slate-300 font-medium truncate">Connecting Cloud...</span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleDarkMode()" id="darkBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 px-2.5 py-1.5 rounded-xl text-xs font-bold transition" title="Toggle Dark Mode">
+          🌙
+        </button>
         <button onclick="toggleLanguage()" id="langBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition" title="Switch Language">
           EN
         </button>
-        <button onclick="toggleAdminAuth()" id="adminBtn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+        <button onclick="toggleAdminAuth()" id="adminBtn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition">
           <span id="adminIcon">🔒</span>
           <span id="adminLabel">Staff Mode</span>
         </button>
@@ -49,11 +116,12 @@
   <main class="max-w-4xl mx-auto p-4">
 
     <!-- Active Admin Mode Banner -->
-    <div id="adminBanner" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-900 px-3.5 py-2.5 rounded-xl mb-4 flex flex-wrap justify-between items-center gap-2 text-xs no-print">
-      <span id="txtAdminBanner" class="font-semibold">🛡️ Admin Mode Active: Manage tools, staff roster & system settings.</span>
-      <div class="flex items-center gap-3 ml-auto">
-        <button id="btnManageStaff" onclick="openStaffModal()" class="bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">👥 Manage Staff</button>
-        <button id="btnChangePin" onclick="openChangePinModal()" class="underline font-bold text-amber-800 whitespace-nowrap">Change PIN</button>
+    <div id="adminBanner" class="hidden bg-amber-500/20 dark:bg-amber-500/25 backdrop-blur-md border border-amber-500/40 text-amber-950 dark:text-amber-200 px-3.5 py-2.5 rounded-xl mb-4 flex flex-wrap justify-between items-center gap-2 text-xs no-print">
+      <span id="txtAdminBanner" class="font-semibold">🛡️ Admin Mode Active: Manage tools, staff & appearance.</span>
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <button id="btnBgSettings" onclick="openBgModal()" class="bg-slate-900 dark:bg-slate-800 text-sky-300 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">🖼️ Background</button>
+        <button id="btnManageStaff" onclick="openStaffModal()" class="bg-slate-900 dark:bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">👥 Manage Staff</button>
+        <button id="btnChangePin" onclick="openChangePinModal()" class="underline font-bold text-amber-900 dark:text-amber-300 whitespace-nowrap">Change PIN</button>
       </div>
     </div>
 
@@ -61,39 +129,39 @@
     <section id="tab-inventori" class="space-y-4">
       <!-- Statistics Cards -->
       <div class="grid grid-cols-4 gap-2 text-center">
-        <div onclick="setFilter('SEMUA')" class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 cursor-pointer">
-          <div id="stat-semua" class="text-xl font-extrabold text-slate-800">0</div>
-          <div id="lblStatTotal" class="text-[11px] text-slate-500 font-medium">Total</div>
+        <div onclick="setFilter('SEMUA')" class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-2.5 rounded-xl shadow-sm border border-slate-200/80 dark:border-slate-800 cursor-pointer transition">
+          <div id="stat-semua" class="text-xl font-extrabold text-slate-800 dark:text-white">0</div>
+          <div id="lblStatTotal" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total</div>
         </div>
-        <div onclick="setFilter('Tersedia')" class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 cursor-pointer">
-          <div id="stat-tersedia" class="text-xl font-extrabold text-emerald-600">0</div>
-          <div id="lblStatAvailable" class="text-[11px] text-slate-500 font-medium">Available</div>
+        <div onclick="setFilter('Tersedia')" class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-2.5 rounded-xl shadow-sm border border-slate-200/80 dark:border-slate-800 cursor-pointer transition">
+          <div id="stat-tersedia" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+          <div id="lblStatAvailable" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Available</div>
         </div>
-        <div onclick="setFilter('Dipinjam')" class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 cursor-pointer">
-          <div id="stat-dipinjam" class="text-xl font-extrabold text-amber-600">0</div>
-          <div id="lblStatInUse" class="text-[11px] text-slate-500 font-medium">In Use</div>
+        <div onclick="setFilter('Dipinjam')" class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-2.5 rounded-xl shadow-sm border border-slate-200/80 dark:border-slate-800 cursor-pointer transition">
+          <div id="stat-dipinjam" class="text-xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+          <div id="lblStatInUse" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">In Use</div>
         </div>
-        <div onclick="setFilter('Rosak')" class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 cursor-pointer">
-          <div id="stat-rosak" class="text-xl font-extrabold text-rose-600">0</div>
-          <div id="lblStatDamaged" class="text-[11px] text-slate-500 font-medium">Damaged</div>
+        <div onclick="setFilter('Rosak')" class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-2.5 rounded-xl shadow-sm border border-slate-200/80 dark:border-slate-800 cursor-pointer transition">
+          <div id="stat-rosak" class="text-xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+          <div id="lblStatDamaged" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Damaged</div>
         </div>
       </div>
 
       <!-- Search Bar & Add Tool (Admin Only) -->
       <div class="flex gap-2">
         <div class="relative flex-1">
-          <input type="text" id="searchInput" onkeyup="renderTools()" placeholder="Search tool name, ID code, category or borrower..." class="w-full bg-white border border-slate-300 rounded-xl pl-3.5 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-          <button onclick="document.getElementById('searchInput').value=''; renderTools();" class="absolute right-2.5 top-2.5 text-slate-400 text-sm">✕</button>
+          <input type="text" id="searchInput" onkeyup="renderTools()" placeholder="Search tool name, ID code, category or borrower..." class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl pl-3.5 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <button onclick="document.getElementById('searchInput').value=''; renderTools();" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm">✕</button>
         </div>
-        <button id="btnAddTool" onclick="openAddModal()" class="hidden bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm whitespace-nowrap">+ Add Tool</button>
+        <button id="btnAddTool" onclick="openAddModal()" class="hidden bg-slate-900 dark:bg-amber-500 hover:bg-slate-800 dark:hover:bg-amber-400 text-amber-400 dark:text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm whitespace-nowrap">+ Add Tool</button>
       </div>
 
       <!-- Quick Status Filters -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="setFilter('SEMUA')" id="flt-SEMUA" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white whitespace-nowrap">All Tools</button>
-        <button onclick="setFilter('Tersedia')" id="flt-Tersedia" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">✓ Available</button>
-        <button onclick="setFilter('Dipinjam')" id="flt-Dipinjam" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">⏳ In Use</button>
-        <button onclick="setFilter('Rosak')" id="flt-Rosak" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">⚠️ Damaged / Repair</button>
+        <button onclick="setFilter('SEMUA')" id="flt-SEMUA" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 whitespace-nowrap">All Tools</button>
+        <button onclick="setFilter('Tersedia')" id="flt-Tersedia" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 whitespace-nowrap">✓ Available</button>
+        <button onclick="setFilter('Dipinjam')" id="flt-Dipinjam" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 whitespace-nowrap">⏳ In Use</button>
+        <button onclick="setFilter('Rosak')" id="flt-Rosak" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 whitespace-nowrap">⚠️ Damaged / Repair</button>
       </div>
 
       <!-- Tools List -->
@@ -102,20 +170,20 @@
 
     <!-- TAB 2: SCAN QR -->
     <section id="tab-imbas" class="hidden space-y-4">
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 text-center">
-        <h2 id="txtScanTitle" class="font-bold text-lg text-slate-900 mb-1">Scan Equipment QR Code</h2>
-        <p id="txtScanDesc" class="text-xs text-slate-500 mb-4">Scan the QR label using the camera below or directly via your phone's default camera</p>
-        <div id="reader" class="w-full max-w-sm mx-auto overflow-hidden rounded-xl border border-slate-300 bg-slate-900 min-h-[250px]"></div>
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 text-center">
+        <h2 id="txtScanTitle" class="font-bold text-lg text-slate-900 dark:text-white mb-1">Scan Equipment QR Code</h2>
+        <p id="txtScanDesc" class="text-xs text-slate-500 dark:text-slate-400 mb-4">Scan the QR label using the camera below or directly via your phone's default camera</p>
+        <div id="reader" class="w-full max-w-sm mx-auto overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-950 min-h-[250px]"></div>
         <div class="mt-4 flex justify-center gap-2">
-          <button id="btnStartCam" onclick="startScanner()" class="bg-slate-900 text-amber-400 px-5 py-2.5 rounded-xl text-sm font-bold">Start Camera</button>
-          <button id="btnStopCam" onclick="stopScanner()" class="bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-semibold">Stop</button>
+          <button id="btnStartCam" onclick="startScanner()" class="bg-slate-900 dark:bg-amber-500 text-amber-400 dark:text-slate-950 px-5 py-2.5 rounded-xl text-sm font-bold">Start Camera</button>
+          <button id="btnStopCam" onclick="stopScanner()" class="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-4 py-2.5 rounded-xl text-sm font-semibold">Stop</button>
         </div>
       </div>
 
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-        <label id="lblManualCode" class="block text-xs font-bold text-slate-700 mb-1.5">Or Enter Tool ID Code Manually:</label>
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <label id="lblManualCode" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Or Enter Tool ID Code Manually:</label>
         <div class="flex gap-2">
-          <input type="text" id="manualCodeInput" placeholder="Example: SKM-001" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm uppercase">
+          <input type="text" id="manualCodeInput" placeholder="Example: SKM-001" class="flex-1 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 text-sm uppercase">
           <button id="btnManualOpen" onclick="handleScannedCode(document.getElementById('manualCodeInput').value)" class="bg-amber-500 text-slate-950 px-5 py-2.5 rounded-xl text-sm font-bold">Open</button>
         </div>
       </div>
@@ -123,58 +191,58 @@
 
     <!-- TAB 3: DATA REPORT & ANALYTICS -->
     <section id="tab-laporan" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 id="txtReportTitle" class="font-bold text-lg text-slate-900">Usage Report & Monthly Summary</h2>
-            <p id="txtReportDesc" class="text-xs text-slate-500">Filter by day or month, review usage summary & export Excel (.CSV)</p>
+            <h2 id="txtReportTitle" class="font-bold text-lg text-slate-900 dark:text-white">Usage Report & Monthly Summary</h2>
+            <p id="txtReportDesc" class="text-xs text-slate-500 dark:text-slate-400">Filter by day or month, review usage summary & export Excel (.CSV)</p>
           </div>
           <div class="flex gap-2 no-print">
             <button id="btnExportCsv" onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm">Export Excel (.CSV)</button>
-            <button id="btnPrintPdf" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm">Print / PDF</button>
+            <button id="btnPrintPdf" onclick="window.print()" class="bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm">Print / PDF</button>
           </div>
         </div>
 
         <!-- Daily & Monthly Filter Controls -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-100 no-print">
-          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-            <label id="lblSelectDate" class="text-xs font-bold text-slate-700 whitespace-nowrap">Day:</label>
-            <input type="date" id="reportDateFilter" onchange="onDateFilterChange()" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 no-print">
+          <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+            <label id="lblSelectDate" class="text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">Day:</label>
+            <input type="date" id="reportDateFilter" onchange="onDateFilterChange()" class="flex-1 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
             <button id="btnToday" onclick="setReportToday()" class="bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap">Today</button>
           </div>
-          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-            <label id="lblSelectMonth" class="text-xs font-bold text-slate-700 whitespace-nowrap">Month:</label>
-            <input type="month" id="reportMonthFilter" onchange="onMonthFilterChange()" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white">
-            <button id="btnThisMonth" onclick="setReportThisMonth()" class="bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap">This Month</button>
-            <button id="btnAllDates" onclick="clearReportFilters()" class="bg-slate-200 text-slate-700 px-2 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">All</button>
+          <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+            <label id="lblSelectMonth" class="text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">Month:</label>
+            <input type="month" id="reportMonthFilter" onchange="onMonthFilterChange()" class="flex-1 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+            <button id="btnThisMonth" onclick="setReportThisMonth()" class="bg-slate-900 dark:bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap">This Month</button>
+            <button id="btnAllDates" onclick="clearReportFilters()" class="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">All</button>
           </div>
         </div>
       </div>
 
       <!-- Summary Analytics Cards -->
       <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-          <div id="lblSumBorrows" class="text-[11px] font-semibold text-slate-500">Total Borrows</div>
-          <div id="sumTotalBorrows" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
-          <div id="sumReturnRate" class="text-[10px] text-emerald-600 font-semibold mt-0.5">0 Returned</div>
+        <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+          <div id="lblSumBorrows" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Borrows</div>
+          <div id="sumTotalBorrows" class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">0</div>
+          <div id="sumReturnRate" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">0 Returned</div>
         </div>
-        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-          <div id="lblSumTopTool" class="text-[11px] font-semibold text-slate-500">Most Used Tool</div>
-          <div id="sumTopToolName" class="text-xs font-extrabold text-slate-900 mt-1 truncate">-</div>
-          <div id="sumTopToolCount" class="text-[10px] text-amber-700 font-semibold mt-0.5">0 times</div>
+        <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+          <div id="lblSumTopTool" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Most Used Tool</div>
+          <div id="sumTopToolName" class="text-xs font-extrabold text-slate-900 dark:text-white mt-1 truncate">-</div>
+          <div id="sumTopToolCount" class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold mt-0.5">0 times</div>
         </div>
-        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-          <div id="lblSumTopStaff" class="text-[11px] font-semibold text-slate-500">Most Active Staff</div>
-          <div id="sumTopStaffName" class="text-xs font-extrabold text-slate-900 mt-1 truncate">-</div>
-          <div id="sumTopStaffCount" class="text-[10px] text-blue-700 font-semibold mt-0.5">0 borrows</div>
+        <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+          <div id="lblSumTopStaff" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Most Active Staff</div>
+          <div id="sumTopStaffName" class="text-xs font-extrabold text-slate-900 dark:text-white mt-1 truncate">-</div>
+          <div id="sumTopStaffCount" class="text-[10px] text-blue-700 dark:text-sky-400 font-semibold mt-0.5">0 borrows</div>
         </div>
       </div>
 
       <!-- Logs Table -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900 text-slate-200 uppercase text-[11px]">
+            <thead class="bg-slate-900 dark:bg-slate-950 text-slate-200 uppercase text-[11px]">
               <tr>
                 <th id="thDateTime" class="p-3">Date & Time</th>
                 <th id="thToolId" class="p-3">Tool (ID Code)</th>
@@ -182,7 +250,7 @@
                 <th id="thNotes" class="p-3">Borrower / Notes</th>
               </tr>
             </thead>
-            <tbody id="logsTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="logsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
           </table>
         </div>
       </div>
@@ -191,54 +259,97 @@
   </main>
 
   <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2.5 z-30 no-print shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
-    <button onclick="switchTab('inventori')" id="nav-inventori" class="flex flex-col items-center text-slate-900 text-xs font-bold">
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 flex justify-around py-2.5 z-30 no-print shadow-[0_-2px_10px_rgba(0,0,0,0.08)]">
+    <button onclick="switchTab('inventori')" id="nav-inventori" class="flex flex-col items-center text-slate-900 dark:text-amber-400 text-xs font-bold">
       <span class="text-lg">🧰</span><span id="navLblInventory">Inventory</span>
     </button>
-    <button onclick="switchTab('imbas')" id="nav-imbas" class="flex flex-col items-center text-slate-400 text-xs font-medium">
+    <button onclick="switchTab('imbas')" id="nav-imbas" class="flex flex-col items-center text-slate-400 dark:text-slate-500 text-xs font-medium">
       <span class="text-lg">📷</span><span id="navLblScan">Scan QR</span>
     </button>
-    <button onclick="switchTab('laporan')" id="nav-laporan" class="flex flex-col items-center text-slate-400 text-xs font-medium">
+    <button onclick="switchTab('laporan')" id="nav-laporan" class="flex flex-col items-center text-slate-400 dark:text-slate-500 text-xs font-medium">
       <span class="text-lg">📊</span><span id="navLblReport">Reports</span>
     </button>
   </nav>
 
+  <!-- Background Theme Modal (Admin Only) -->
+  <div id="bgModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 id="txtBgModalTitle" class="font-bold text-lg text-slate-900 dark:text-white">App Background Appearance</h3>
+          <p id="txtBgModalDesc" class="text-xs text-slate-500 dark:text-slate-400">Synced across all staff devices automatically</p>
+        </div>
+        <button onclick="closeModal('bgModal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <!-- Preset Themes -->
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="selectPresetBg('grid')" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-center hover:border-amber-500 transition">
+          <div class="text-base mb-1">🎛️</div>
+          <div class="text-[11px] font-bold text-slate-800 dark:text-slate-200">Industrial Grid</div>
+        </button>
+        <button onclick="selectPresetBg('blueprint')" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-blue-50 dark:bg-slate-800 text-center hover:border-amber-500 transition">
+          <div class="text-base mb-1">📐</div>
+          <div class="text-[11px] font-bold text-slate-800 dark:text-slate-200">Blueprint</div>
+        </button>
+        <button onclick="selectPresetBg('amber')" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-amber-50 dark:bg-slate-800 text-center hover:border-amber-500 transition">
+          <div class="text-base mb-1">✨</div>
+          <div class="text-[11px] font-bold text-slate-800 dark:text-slate-200">SKM Amber</div>
+        </button>
+      </div>
+
+      <!-- Custom Image Upload or URL -->
+      <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <label id="lblUploadBg" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Upload Custom Photo (Carpark / Logo Wallpaper):</label>
+        <input type="file" id="bgFileInput" accept="image/*" onchange="handleBgFileUpload(event)" class="w-full text-xs text-slate-600 dark:text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950">
+        
+        <div class="pt-1">
+          <label id="lblBgUrl" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Or Paste Image URL:</label>
+          <div class="flex gap-2">
+            <input type="text" id="bgUrlInput" placeholder="https://..." class="flex-1 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-lg px-2.5 py-1.5 text-xs">
+            <button id="btnApplyBgUrl" onclick="applyCustomBgUrl()" class="bg-slate-900 dark:bg-amber-500 text-amber-400 dark:text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Admin Login Modal -->
-  <div id="adminLoginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
+  <div id="adminLoginModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4">
       <div class="text-center">
-        <div class="w-12 h-12 bg-slate-900 text-amber-400 rounded-2xl flex items-center justify-center text-xl mx-auto mb-2">🛡️</div>
-        <h3 id="txtAdminLoginTitle" class="font-bold text-lg text-slate-900">Admin Account Access</h3>
-        <p id="txtAdminLoginDesc" class="text-xs text-slate-500 mt-0.5">Enter Admin Password / PIN to manage tools & staff</p>
+        <div class="w-12 h-12 bg-slate-900 dark:bg-slate-800 text-amber-400 rounded-2xl flex items-center justify-center text-xl mx-auto mb-2">🛡️</div>
+        <h3 id="txtAdminLoginTitle" class="font-bold text-lg text-slate-900 dark:text-white">Admin Account Access</h3>
+        <p id="txtAdminLoginDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enter Admin Password / PIN to manage tools & staff</p>
       </div>
       <div>
-        <input type="password" id="adminPinInput" placeholder="Enter Admin PIN..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <input type="password" id="adminPinInput" placeholder="Enter Admin PIN..." class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 text-center text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500">
         <p id="txtDefaultPinHint" class="text-[11px] text-slate-400 text-center mt-1.5">First-time default PIN: <b>SKM2026</b></p>
       </div>
       <div class="flex gap-2">
-        <button id="btnCancelLogin" onclick="closeModal('adminLoginModal')" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Cancel</button>
+        <button id="btnCancelLogin" onclick="closeModal('adminLoginModal')" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">Cancel</button>
         <button id="btnSubmitLogin" onclick="verifyAdminLogin()" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-600">Login</button>
       </div>
     </div>
   </div>
 
   <!-- Manage Staff Roster Modal (Admin Only) -->
-  <div id="staffModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[85vh] flex flex-col">
+  <div id="staffModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[85vh] flex flex-col">
       <div class="flex justify-between items-center">
         <div>
-          <h3 id="txtStaffModalTitle" class="font-bold text-lg text-slate-900">Manage Staff Roster</h3>
-          <p id="txtStaffModalDesc" class="text-xs text-slate-500">Registered staff will appear in the borrow dropdown list</p>
+          <h3 id="txtStaffModalTitle" class="font-bold text-lg text-slate-900 dark:text-white">Manage Staff Roster</h3>
+          <p id="txtStaffModalDesc" class="text-xs text-slate-500 dark:text-slate-400">Registered staff will appear in the borrow dropdown list</p>
         </div>
-        <button onclick="closeModal('staffModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+        <button onclick="closeModal('staffModal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
 
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+      <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input type="text" id="newStaffName" placeholder="Staff Full Name..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
-          <input type="text" id="newStaffRole" placeholder="Shift / Role (e.g. Morning Tech)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+          <input type="text" id="newStaffName" placeholder="Staff Full Name..." class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+          <input type="text" id="newStaffRole" placeholder="Shift / Role (e.g. Morning Tech)" class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
         </div>
-        <button id="btnAddStaff" onclick="addNewStaff()" class="w-full bg-slate-900 text-amber-400 font-bold py-2 rounded-lg text-xs">+ Add Staff to List</button>
+        <button id="btnAddStaff" onclick="addNewStaff()" class="w-full bg-slate-900 dark:bg-amber-500 text-amber-400 dark:text-slate-950 font-bold py-2 rounded-lg text-xs">+ Add Staff to List</button>
       </div>
 
       <div id="staffRosterList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
@@ -246,69 +357,69 @@
   </div>
 
   <!-- Change Admin PIN Modal -->
-  <div id="changePinModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
-      <h3 id="txtChangePinTitle" class="font-bold text-base text-slate-900">Change System Admin PIN</h3>
-      <p id="txtChangePinDesc" class="text-xs text-slate-500">This new PIN will sync immediately to the cloud for all administrators.</p>
-      <input type="text" id="newAdminPinInput" placeholder="Enter new PIN..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+  <div id="changePinModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 id="txtChangePinTitle" class="font-bold text-base text-slate-900 dark:text-white">Change System Admin PIN</h3>
+      <p id="txtChangePinDesc" class="text-xs text-slate-500 dark:text-slate-400">This new PIN will sync immediately to the cloud for all administrators.</p>
+      <input type="text" id="newAdminPinInput" placeholder="Enter new PIN..." class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 text-sm font-bold">
       <div class="flex gap-2 pt-1">
-        <button id="btnCancelPin" onclick="closeModal('changePinModal')" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Cancel</button>
-        <button id="btnSavePin" onclick="saveNewAdminPin()" class="flex-1 py-2 rounded-xl text-xs font-bold text-white bg-slate-900">Save PIN</button>
+        <button id="btnCancelPin" onclick="closeModal('changePinModal')" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">Cancel</button>
+        <button id="btnSavePin" onclick="saveNewAdminPin()" class="flex-1 py-2 rounded-xl text-xs font-bold text-white dark:text-slate-950 bg-slate-900 dark:bg-amber-500">Save PIN</button>
       </div>
     </div>
   </div>
 
   <!-- Add New Tool Modal (Admin Only) -->
-  <div id="addModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-40">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
-      <h3 id="txtAddToolTitle" class="font-bold text-lg text-slate-900">Add New Tool</h3>
+  <div id="addModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-40">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-3">
+      <h3 id="txtAddToolTitle" class="font-bold text-lg text-slate-900 dark:text-white">Add New Tool</h3>
       <div>
-        <label id="lblNewToolId" class="text-xs font-bold text-slate-600">Tool ID Code (Auto / Editable)</label>
-        <input type="text" id="newToolId" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm uppercase mt-1 font-bold text-slate-800">
+        <label id="lblNewToolId" class="text-xs font-bold text-slate-600 dark:text-slate-300">Tool ID Code (Auto / Editable)</label>
+        <input type="text" id="newToolId" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-xl px-3.5 py-2 text-sm uppercase mt-1 font-bold text-slate-800 dark:text-white">
       </div>
       <div>
-        <label id="lblNewToolName" class="text-xs font-bold text-slate-600">Tool / Equipment Name</label>
-        <input type="text" id="newToolName" placeholder="Example: Cordless Impact Wrench 18V" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1">
+        <label id="lblNewToolName" class="text-xs font-bold text-slate-600 dark:text-slate-300">Tool / Equipment Name</label>
+        <input type="text" id="newToolName" placeholder="Example: Cordless Impact Wrench 18V" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2 text-sm mt-1">
       </div>
       <div>
-        <label id="lblNewToolCat" class="text-xs font-bold text-slate-600">Category / Location Zone</label>
-        <input type="text" id="newToolCategory" placeholder="Example: Rack B - Mechanical / Zone P1" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1">
+        <label id="lblNewToolCat" class="text-xs font-bold text-slate-600 dark:text-slate-300">Category / Location Zone</label>
+        <input type="text" id="newToolCategory" placeholder="Example: Rack B - Mechanical / Zone P1" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2 text-sm mt-1">
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button id="btnCancelAdd" onclick="closeModal('addModal')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Cancel</button>
-        <button id="btnSaveTool" onclick="saveNewTool()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-amber-400 bg-slate-900">Save Tool</button>
+        <button id="btnCancelAdd" onclick="closeModal('addModal')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">Cancel</button>
+        <button id="btnSaveTool" onclick="saveNewTool()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-amber-400 dark:text-slate-950 bg-slate-900 dark:bg-amber-500">Save Tool</button>
       </div>
     </div>
   </div>
 
   <!-- Action Borrow / Return & QR Modal -->
-  <div id="actionModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-40">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="actionModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-40">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-start">
         <div>
-          <span id="actToolId" class="text-xs font-extrabold bg-slate-900 text-amber-400 px-2.5 py-0.5 rounded-md"></span>
-          <h3 id="actToolName" class="font-bold text-lg text-slate-900 mt-1"></h3>
-          <p id="actToolStatusText" class="text-xs text-slate-500 mt-0.5"></p>
+          <span id="actToolId" class="text-xs font-extrabold bg-slate-900 dark:bg-amber-500 text-amber-400 dark:text-slate-950 px-2.5 py-0.5 rounded-md"></span>
+          <h3 id="actToolName" class="font-bold text-lg text-slate-900 dark:text-white mt-1"></h3>
+          <p id="actToolStatusText" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
         </div>
-        <button onclick="closeModal('actionModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+        <button onclick="closeModal('actionModal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
 
       <!-- Smart QR Code -->
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col items-center">
+      <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col items-center">
         <div id="qrcodeContainer" class="bg-white p-2 rounded-lg shadow-xs"></div>
-        <p id="txtQrHint" class="text-[11px] text-slate-500 mt-1.5 text-center">Scan this QR with the app or your phone's default camera</p>
+        <p id="txtQrHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 text-center">Scan this QR with the app or your phone's default camera</p>
       </div>
 
       <!-- Check-Out Form -->
       <div id="checkoutForm" class="space-y-2.5 hidden">
         <div>
-          <label id="lblBorrower" class="text-xs font-bold text-slate-700">Select Staff Name:</label>
-          <select id="borrowerSelect" onchange="onBorrowerSelectChange()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 bg-white font-medium text-slate-800"></select>
-          <input type="text" id="borrowerInput" placeholder="Enter staff name..." class="hidden w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-2">
+          <label id="lblBorrower" class="text-xs font-bold text-slate-700 dark:text-slate-300">Select Staff Name:</label>
+          <select id="borrowerSelect" onchange="onBorrowerSelectChange()" class="w-full border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm mt-1 bg-white dark:bg-slate-950 font-medium text-slate-800 dark:text-white"></select>
+          <input type="text" id="borrowerInput" placeholder="Enter staff name..." class="hidden w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 text-sm mt-2">
         </div>
         <div>
-          <label id="lblPurpose" class="text-xs font-bold text-slate-700">Work Location / Purpose (Optional):</label>
-          <input type="text" id="purposeInput" placeholder="Example: Level B2 - Barrier Gate Repair" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1">
+          <label id="lblPurpose" class="text-xs font-bold text-slate-700 dark:text-slate-300">Work Location / Purpose (Optional):</label>
+          <input type="text" id="purposeInput" placeholder="Example: Level B2 - Barrier Gate Repair" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2 text-sm mt-1">
         </div>
         <button id="btnConfirmCheckout" onclick="processTransaction('CHECK-OUT')" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow-sm">Confirm Borrow Tool (Check-Out)</button>
       </div>
@@ -316,32 +427,32 @@
       <!-- Check-In Form -->
       <div id="checkinForm" class="space-y-2.5 hidden">
         <div>
-          <label id="lblReturnCond" class="text-xs font-bold text-slate-700">Tool Condition Upon Return:</label>
-          <select id="returnCondition" onchange="onReturnConditionChange()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 bg-white">
+          <label id="lblReturnCond" class="text-xs font-bold text-slate-700 dark:text-slate-300">Tool Condition Upon Return:</label>
+          <select id="returnCondition" onchange="onReturnConditionChange()" class="w-full border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm mt-1 bg-white dark:bg-slate-950 text-slate-900 dark:text-white">
             <option id="optCondGood" value="Tersedia">✓ Good & Ready for Reuse</option>
             <option id="optCondBad" value="Rosak">⚠️ Damaged / Needs Maintenance</option>
           </select>
         </div>
         <div id="damageNoteBox" class="hidden">
-          <label id="lblDamageNote" class="text-xs font-bold text-rose-700">Damage Details / Remarks:</label>
-          <input type="text" id="damageNoteInput" placeholder="Example: Battery not charging / Broken cable..." class="w-full border border-rose-300 bg-rose-50/50 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-rose-500">
+          <label id="lblDamageNote" class="text-xs font-bold text-rose-700 dark:text-rose-400">Damage Details / Remarks:</label>
+          <input type="text" id="damageNoteInput" placeholder="Example: Battery not charging / Broken cable..." class="w-full border border-rose-300 dark:border-rose-700 bg-rose-50/50 dark:bg-rose-950/40 text-slate-900 dark:text-white rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-rose-500">
         </div>
         <button id="btnConfirmCheckin" onclick="processTransaction('CHECK-IN')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm">Confirm Return Tool (Check-In)</button>
       </div>
 
       <!-- Repair Form (Admin Only) -->
       <div id="repairForm" class="space-y-2 hidden">
-        <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl text-center space-y-1">
-          <p id="txtDamagedNotice" class="text-xs text-rose-700 font-semibold">This tool is marked as Damaged. Only Admin can reactivate its status.</p>
-          <p id="txtDamageReasonDisplay" class="hidden text-xs text-rose-900 font-bold"></p>
+        <div class="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 p-3 rounded-xl text-center space-y-1">
+          <p id="txtDamagedNotice" class="text-xs text-rose-700 dark:text-rose-300 font-semibold">This tool is marked as Damaged. Only Admin can reactivate its status.</p>
+          <p id="txtDamageReasonDisplay" class="hidden text-xs text-rose-900 dark:text-rose-200 font-bold"></p>
         </div>
-        <button id="btnRepairDone" onclick="processTransaction('REPAIR-DONE')" class="hidden w-full bg-slate-900 text-amber-400 font-bold py-3 rounded-xl text-sm">Mark as Repaired (Available)</button>
+        <button id="btnRepairDone" onclick="processTransaction('REPAIR-DONE')" class="hidden w-full bg-slate-900 dark:bg-amber-500 text-amber-400 dark:text-slate-950 font-bold py-3 rounded-xl text-sm">Mark as Repaired (Available)</button>
       </div>
 
-      <!-- Admin Quick Controls (Report Damaged Direct & Delete Tool) -->
-      <div id="adminToolControls" class="hidden pt-2 border-t border-slate-100 space-y-2">
-        <button id="btnMarkDamagedDirect" onclick="markDamagedDirect()" class="hidden w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold py-2.5 rounded-xl text-xs transition">⚠️ Mark Tool as Damaged (Admin)</button>
-        <button id="btnDeleteTool" onclick="deleteCurrentTool()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-xs transition">🗑️ Delete This Tool (Admin Access)</button>
+      <!-- Admin Quick Controls -->
+      <div id="adminToolControls" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <button id="btnMarkDamagedDirect" onclick="markDamagedDirect()" class="hidden w-full bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-bold py-2.5 rounded-xl text-xs transition">⚠️ Mark Tool as Damaged (Admin)</button>
+        <button id="btnDeleteTool" onclick="deleteCurrentTool()" class="w-full bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-400 font-bold py-2.5 rounded-xl text-xs transition">🗑️ Delete This Tool (Admin Access)</button>
       </div>
     </div>
   </div>
@@ -373,6 +484,10 @@
     let pendingUrlToolId = new URLSearchParams(window.location.search).get('alat');
     let isConnected = false;
 
+    // Dark Mode & Background State
+    let isDarkMode = localStorage.getItem('skm_dark') === 'true';
+    let bgConfig = { type: 'grid', value: '' };
+
     // Default startup language is English ('en')
     let currentLang = localStorage.getItem('skm_lang') || 'en';
 
@@ -383,7 +498,8 @@
         syncError: "Connection Error",
         staffMode: "Staff Mode",
         adminExit: "Admin (Exit)",
-        adminBanner: "🛡️ Admin Mode Active: Manage tools, staff roster & system settings.",
+        adminBanner: "🛡️ Admin Mode Active: Manage tools, staff & appearance.",
+        bgBtn: "🖼️ Background",
         manageStaffBtn: "👥 Manage Staff",
         changePin: "Change PIN",
         statTotal: "Total",
@@ -425,6 +541,11 @@
         navInventory: "Inventory",
         navScan: "Scan QR",
         navReport: "Reports",
+        bgModalTitle: "App Background Appearance",
+        bgModalDesc: "Synced across all staff devices automatically",
+        uploadBgLabel: "Upload Custom Photo (Carpark / Logo Wallpaper):",
+        bgUrlLabel: "Or Paste Image URL:",
+        applyBtn: "Apply",
         adminLoginTitle: "Admin Account Access",
         adminLoginDesc: "Enter Admin Password / PIN to manage tools & staff",
         adminPinPlaceholder: "Enter Admin PIN...",
@@ -496,7 +617,8 @@
         syncError: "Ralat Sambungan",
         staffMode: "Mod Staf",
         adminExit: "Admin (Keluar)",
-        adminBanner: "🛡️ Mod Admin Aktif: Urus peralatan, senarai staf & tetapan sistem.",
+        adminBanner: "🛡️ Mod Admin Aktif: Urus peralatan, senarai staf & paparan.",
+        bgBtn: "🖼️ Latar Belakang",
         manageStaffBtn: "👥 Urus Staf",
         changePin: "Tukar PIN",
         statTotal: "Jumlah",
@@ -538,6 +660,11 @@
         navInventory: "Inventori",
         navScan: "Imbas QR",
         navReport: "Laporan",
+        bgModalTitle: "Tetapan Latar Belakang Aplikasi",
+        bgModalDesc: "Diselaraskan secara automatik ke semua peranti staf",
+        uploadBgLabel: "Muat Naik Gambar Sendiri (Gambar Parkir / Logo):",
+        bgUrlLabel: "Atau Tampal Pautan (URL) Gambar:",
+        applyBtn: "Guna",
         adminLoginTitle: "Akses Akaun Admin",
         adminLoginDesc: "Masukkan Kata Laluan / PIN Admin untuk mengurus barang & staf",
         adminPinPlaceholder: "Masukkan PIN Admin...",
@@ -609,6 +736,100 @@
       return i18n[currentLang][key] || i18n.en[key] || key;
     }
 
+    // Apply Dark Mode
+    window.applyDarkMode = function() {
+      const htmlEl = document.documentElement;
+      const darkBtn = document.getElementById('darkBtn');
+      if (isDarkMode) {
+        htmlEl.classList.add('dark');
+        darkBtn.innerText = '☀️';
+      } else {
+        htmlEl.classList.remove('dark');
+        darkBtn.innerText = '🌙';
+      }
+      applyBackgroundStyle();
+    };
+
+    window.toggleDarkMode = function() {
+      isDarkMode = !isDarkMode;
+      localStorage.setItem('skm_dark', isDarkMode ? 'true' : 'false');
+      window.applyDarkMode();
+    };
+
+    // Apply Background Theme or Custom Photo
+    function applyBackgroundStyle() {
+      const body = document.body;
+      body.classList.remove('bg-theme-grid', 'bg-theme-blueprint', 'bg-theme-amber', 'bg-theme-custom');
+      body.style.backgroundImage = '';
+
+      if (bgConfig.type === 'custom' && bgConfig.value) {
+        body.classList.add('bg-theme-custom');
+        const overlay = isDarkMode
+          ? 'linear-gradient(rgba(2, 6, 23, 0.78), rgba(2, 6, 23, 0.85))'
+          : 'linear-gradient(rgba(241, 245, 249, 0.72), rgba(241, 245, 249, 0.82))';
+        body.style.backgroundImage = `${overlay}, url("${bgConfig.value}")`;
+      } else if (bgConfig.type === 'blueprint') {
+        body.classList.add('bg-theme-blueprint');
+      } else if (bgConfig.type === 'amber') {
+        body.classList.add('bg-theme-amber');
+      } else {
+        body.classList.add('bg-theme-grid');
+      }
+    }
+
+    window.openBgModal = function() {
+      if (!isAdmin) return;
+      document.getElementById('bgUrlInput').value = bgConfig.type === 'custom' && bgConfig.value.startsWith('http') ? bgConfig.value : '';
+      document.getElementById('bgModal').classList.replace('hidden', 'flex');
+    };
+
+    window.selectPresetBg = async function(preset) {
+      if (!isAdmin) return;
+      bgConfig = { type: preset, value: '' };
+      applyBackgroundStyle();
+      await setDoc(doc(db, "settings", "appearance"), bgConfig);
+      window.closeModal('bgModal');
+    };
+
+    window.applyCustomBgUrl = async function() {
+      if (!isAdmin) return;
+      const url = document.getElementById('bgUrlInput').value.trim();
+      if (!url) return;
+      bgConfig = { type: 'custom', value: url };
+      applyBackgroundStyle();
+      await setDoc(doc(db, "settings", "appearance"), bgConfig);
+      window.closeModal('bgModal');
+    };
+
+    window.handleBgFileUpload = function(event) {
+      if (!isAdmin) return;
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Compress image so it fits cleanly inside Firestore document (< 700KB)
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = async function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 1080;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+          bgConfig = { type: 'custom', value: compressedDataUrl };
+          applyBackgroundStyle();
+          await setDoc(doc(db, "settings", "appearance"), bgConfig);
+          window.closeModal('bgModal');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
     function translateStatus(dbStatus) {
       if (currentLang === 'en') {
         if (dbStatus === 'Tersedia') return 'Available';
@@ -639,6 +860,7 @@
 
       document.getElementById('syncStatus').innerText = isConnected ? t('syncActive') : t('connecting');
       document.getElementById('txtAdminBanner').innerText = t('adminBanner');
+      document.getElementById('btnBgSettings').innerText = t('bgBtn');
       document.getElementById('btnManageStaff').innerText = t('manageStaffBtn');
       document.getElementById('btnChangePin').innerText = t('changePin');
 
@@ -685,6 +907,12 @@
       document.getElementById('navLblInventory').innerText = t('navInventory');
       document.getElementById('navLblScan').innerText = t('navScan');
       document.getElementById('navLblReport').innerText = t('navReport');
+
+      document.getElementById('txtBgModalTitle').innerText = t('bgModalTitle');
+      document.getElementById('txtBgModalDesc').innerText = t('bgModalDesc');
+      document.getElementById('lblUploadBg').innerText = t('uploadBgLabel');
+      document.getElementById('lblBgUrl').innerText = t('bgUrlLabel');
+      document.getElementById('btnApplyBgUrl').innerText = t('applyBtn');
 
       document.getElementById('txtAdminLoginTitle').innerText = t('adminLoginTitle');
       document.getElementById('txtAdminLoginDesc').innerText = t('adminLoginDesc');
@@ -756,7 +984,15 @@
       }
     });
 
-    // Monitor Staff Roster Collection (Real-Time Sync)
+    // Monitor Global Background Appearance from Firestore
+    onSnapshot(doc(db, "settings", "appearance"), (docSnap) => {
+      if (docSnap.exists()) {
+        bgConfig = docSnap.data();
+        applyBackgroundStyle();
+      }
+    });
+
+    // Monitor Staff Roster Collection
     onSnapshot(collection(db, "staff"), (snapshot) => {
       staffList = [];
       snapshot.forEach((docSnap) => {
@@ -766,7 +1002,7 @@
       window.renderStaffRoster();
     });
 
-    // Monitor Tools Collection (Real-Time Sync)
+    // Monitor Tools Collection
     onSnapshot(collection(db, "tools"), (snapshot) => {
       isConnected = true;
       tools = [];
@@ -776,7 +1012,7 @@
       tools.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
       renderTools();
 
-      document.getElementById('syncDot').className = "w-2 h-2 rounded-full bg-emerald-400";
+      document.getElementById('syncDot').className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
       document.getElementById('syncStatus').innerText = t('syncActive');
 
       if (pendingUrlToolId) {
@@ -786,11 +1022,11 @@
         setTimeout(() => window.openToolAction(targetId), 150);
       }
     }, (err) => {
-      document.getElementById('syncDot').className = "w-2 h-2 rounded-full bg-rose-500";
+      document.getElementById('syncDot').className = "w-2 h-2 rounded-full bg-rose-500 shrink-0";
       document.getElementById('syncStatus').innerText = t('syncError');
     });
 
-    // Monitor Logs Collection (Real-Time Sync)
+    // Monitor Logs Collection
     const qLogs = query(collection(db, "logs"), orderBy("timestamp", "desc"), limit(1000));
     onSnapshot(qLogs, (snapshot) => {
       logs = [];
@@ -808,13 +1044,13 @@
       const btnAdd = document.getElementById('btnAddTool');
 
       if (isAdmin) {
-        btn.className = "flex items-center gap-1.5 bg-amber-500 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm";
+        btn.className = "flex items-center gap-1.5 bg-amber-500 text-slate-950 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm";
         icon.innerText = "🔓";
         label.innerText = t('adminExit');
         banner.classList.remove('hidden');
         btnAdd.classList.remove('hidden');
       } else {
-        btn.className = "flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition";
+        btn.className = "flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition";
         icon.innerText = "🔒";
         label.innerText = t('staffMode');
         banner.classList.add('hidden');
@@ -846,7 +1082,6 @@
       }
     };
 
-    // Staff Roster Management (Admin)
     window.openStaffModal = function() {
       if (!isAdmin) return;
       document.getElementById('newStaffName').value = '';
@@ -880,12 +1115,12 @@
         return;
       }
       container.innerHTML = staffList.map(s => `
-        <div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+        <div class="flex justify-between items-center bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           <div>
-            <div class="text-xs font-bold text-slate-900">${s.name}</div>
-            ${s.role ? `<div class="text-[11px] text-slate-500">${s.role}</div>` : ''}
+            <div class="text-xs font-bold text-slate-900 dark:text-white">${s.name}</div>
+            ${s.role ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">${s.role}</div>` : ''}
           </div>
-          <button onclick="deleteStaffMember('${s.id}', '${s.name.replace(/'/g, "\\'")}')" class="text-rose-600 hover:bg-rose-100 px-2 py-1 rounded-lg text-xs font-bold">✕</button>
+          <button onclick="deleteStaffMember('${s.id}', '${s.name.replace(/'/g, "\\'")}')" class="text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950 px-2 py-1 rounded-lg text-xs font-bold">✕</button>
         </div>
       `).join('');
     };
@@ -906,12 +1141,10 @@
     window.switchTab = function(tabName) {
       ['inventori', 'imbas', 'laporan'].forEach(t => {
         document.getElementById('tab-' + t).classList.add('hidden');
-        document.getElementById('nav-' + t).classList.replace('text-slate-900', 'text-slate-400');
-        document.getElementById('nav-' + t).classList.replace('font-bold', 'font-medium');
+        document.getElementById('nav-' + t).className = "flex flex-col items-center text-slate-400 dark:text-slate-500 text-xs font-medium";
       });
       document.getElementById('tab-' + tabName).classList.remove('hidden');
-      document.getElementById('nav-' + tabName).classList.replace('text-slate-400', 'text-slate-900');
-      document.getElementById('nav-' + tabName).classList.replace('font-medium', 'font-bold');
+      document.getElementById('nav-' + tabName).className = "flex flex-col items-center text-slate-900 dark:text-amber-400 text-xs font-bold";
       if (tabName !== 'imbas') window.stopScanner();
     };
 
@@ -920,9 +1153,9 @@
       ['SEMUA', 'Tersedia', 'Dipinjam', 'Rosak'].forEach(f => {
         const el = document.getElementById('flt-' + f);
         if (f === flt) {
-          el.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white whitespace-nowrap";
+          el.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 whitespace-nowrap";
         } else {
-          el.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap";
+          el.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 whitespace-nowrap";
         }
       });
       window.renderTools();
@@ -949,28 +1182,31 @@
 
         if (matchFilter && matchSearch) {
           shown++;
-          const badgeColor = item.status === 'Tersedia' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
-                            (item.status === 'Dipinjam' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200');
+          const badgeColor = item.status === 'Tersedia'
+            ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+            : (item.status === 'Dipinjam'
+              ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+              : 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800');
 
           list.innerHTML += `
-            <div onclick="openToolAction('${item.id}')" class="bg-white p-3.5 rounded-xl shadow-xs border border-slate-200 hover:border-slate-300 flex justify-between items-center cursor-pointer active:scale-[0.99] transition">
-              <div class="pr-2">
+            <div onclick="openToolAction('${item.id}')" class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3.5 rounded-xl shadow-xs border border-slate-200/80 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/60 flex justify-between items-center cursor-pointer active:scale-[0.99] transition">
+              <div class="pr-2 min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${item.id}</span>
-                  <span class="text-[11px] text-slate-400 truncate">${item.category || t('generalCat')}</span>
+                  <span class="text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 rounded">${item.id}</span>
+                  <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${item.category || t('generalCat')}</span>
                 </div>
-                <div class="font-bold text-slate-900 text-sm mt-1">${item.name}</div>
-                ${item.borrower ? `<div class="text-xs text-amber-700 mt-1">${t('borrowedBy')} <b>${item.borrower}</b> ${item.purpose ? `(${item.purpose})` : ''}</div>` : ''}
-                ${item.status === 'Rosak' && item.damageNote ? `<div class="text-xs text-rose-600 mt-1">⚠️ ${t('damageReasonPrefix')} <b>${item.damageNote}</b></div>` : ''}
+                <div class="font-bold text-slate-900 dark:text-white text-sm mt-1 truncate">${item.name}</div>
+                ${item.borrower ? `<div class="text-xs text-amber-700 dark:text-amber-400 mt-1">${t('borrowedBy')} <b>${item.borrower}</b> ${item.purpose ? `(${item.purpose})` : ''}</div>` : ''}
+                ${item.status === 'Rosak' && item.damageNote ? `<div class="text-xs text-rose-600 dark:text-rose-400 mt-1">⚠️ ${t('damageReasonPrefix')} <b>${item.damageNote}</b></div>` : ''}
               </div>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${badgeColor}">${translateStatus(item.status)}</span>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap shrink-0 ${badgeColor}">${translateStatus(item.status)}</span>
             </div>
           `;
         }
       });
 
       if (shown === 0) {
-        list.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-xs text-slate-400">
+        list.innerHTML = `<div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
           ${tools.length === 0 ? t('emptyDb') : t('noMatch')}
         </div>`;
       }
@@ -1222,7 +1458,6 @@
       window.openToolAction(code.toUpperCase());
     };
 
-    // Report Filtering & Monthly Summary Analytics
     window.onDateFilterChange = function() {
       if (document.getElementById('reportDateFilter').value) {
         document.getElementById('reportMonthFilter').value = '';
@@ -1318,15 +1553,15 @@
         const isReturn = l.action === 'PULANG' || l.action === 'RETURNED';
         const isDeleteOrDamage = l.action === 'PADAM BARANG' || l.action === 'DELETED TOOL' || l.action === 'DAMAGED' || l.action === 'ROSAK';
 
-        const badgeStyle = isBorrow ? 'bg-amber-100 text-amber-800' :
-                          (isReturn ? 'bg-emerald-100 text-emerald-800' :
-                          (isDeleteOrDamage ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-800'));
+        const badgeStyle = isBorrow ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300' :
+                          (isReturn ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300' :
+                          (isDeleteOrDamage ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300' : 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300'));
         return `
           <tr>
-            <td class="p-3 whitespace-nowrap text-slate-500">${l.date}<br><b class="text-slate-800">${l.time}</b></td>
-            <td class="p-3 font-bold text-slate-900">${l.toolName}<br><span class="text-amber-700 text-[11px]">${l.toolId}</span></td>
+            <td class="p-3 whitespace-nowrap text-slate-500 dark:text-slate-400">${l.date}<br><b class="text-slate-800 dark:text-slate-200">${l.time}</b></td>
+            <td class="p-3 font-bold text-slate-900 dark:text-white">${l.toolName}<br><span class="text-amber-700 dark:text-amber-400 text-[11px]">${l.toolId}</span></td>
             <td class="p-3"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${badgeStyle}">${translateAction(l.action)}</span></td>
-            <td class="p-3 text-slate-600">${l.note}</td>
+            <td class="p-3 text-slate-600 dark:text-slate-300">${l.note}</td>
           </tr>
         `;
       }).join('');
@@ -1349,6 +1584,8 @@
       link.click();
     };
 
+    // Initialize Dark Mode, Background & Language immediately
+    window.applyDarkMode();
     window.applyLanguage();
 
     if ('serviceWorker' in navigator) {
