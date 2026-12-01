@@ -76,13 +76,31 @@
       background-attachment: fixed;
     }
 
+    /* Print Handling (Reports vs QR Labels) */
+    #qrPrintSheet { display: none; }
+
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; color: black !important; }
+      body { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; }
+
+      body.printing-qr > header,
+      body.printing-qr > main,
+      body.printing-qr > nav,
+      body.printing-qr > div[id$="Modal"] {
+        display: none !important;
+      }
+      body.printing-qr #qrPrintSheet {
+        display: block !important;
+      }
     }
   </style>
 </head>
 <body class="bg-theme-grid text-slate-800 dark:text-slate-100 pb-24 min-h-screen">
+
+  <!-- Dedicated QR Print Sheet (Hidden on screen, visible during QR Print) -->
+  <div id="qrPrintSheet" class="p-4 bg-white text-black">
+    <div id="qrPrintGrid" class="grid grid-cols-3 gap-4"></div>
+  </div>
 
   <!-- Top Header -->
   <header class="bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-md text-white px-4 py-3.5 shadow-lg sticky top-0 z-30 no-print border-b border-slate-800">
@@ -119,6 +137,7 @@
     <div id="adminBanner" class="hidden bg-amber-500/20 dark:bg-amber-500/25 backdrop-blur-md border border-amber-500/40 text-amber-950 dark:text-amber-200 px-3.5 py-2.5 rounded-xl mb-4 flex flex-wrap justify-between items-center gap-2 text-xs no-print">
       <span id="txtAdminBanner" class="font-semibold">🛡️ Admin Mode Active: Manage tools, staff & appearance.</span>
       <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <button id="btnPrintAllQr" onclick="printAllToolsQR()" class="bg-slate-900 dark:bg-slate-800 text-emerald-300 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">🖨️ Print All QRs</button>
         <button id="btnBgSettings" onclick="openBgModal()" class="bg-slate-900 dark:bg-slate-800 text-sky-300 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">🖼️ Background</button>
         <button id="btnManageStaff" onclick="openStaffModal()" class="bg-slate-900 dark:bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">👥 Manage Staff</button>
         <button id="btnChangePin" onclick="openChangePinModal()" class="underline font-bold text-amber-900 dark:text-amber-300 whitespace-nowrap">Change PIN</button>
@@ -404,10 +423,13 @@
         <button onclick="closeModal('actionModal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
 
-      <!-- Smart QR Code -->
+      <!-- Smart QR Code & Admin-Only Direct Print -->
       <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col items-center">
         <div id="qrcodeContainer" class="bg-white p-2 rounded-lg shadow-xs"></div>
         <p id="txtQrHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 text-center">Scan this QR with the app or your phone's default camera</p>
+        <button id="btnPrintSingleQr" onclick="printSingleToolQR()" class="hidden mt-2.5 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-amber-400 border border-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
+          🖨️ Print QR Label
+        </button>
       </div>
 
       <!-- Check-Out Form -->
@@ -484,11 +506,8 @@
     let pendingUrlToolId = new URLSearchParams(window.location.search).get('alat');
     let isConnected = false;
 
-    // Dark Mode & Background State
     let isDarkMode = localStorage.getItem('skm_dark') === 'true';
     let bgConfig = { type: 'grid', value: '' };
-
-    // Default startup language is English ('en')
     let currentLang = localStorage.getItem('skm_lang') || 'en';
 
     const i18n = {
@@ -499,6 +518,8 @@
         staffMode: "Staff Mode",
         adminExit: "Admin (Exit)",
         adminBanner: "🛡️ Admin Mode Active: Manage tools, staff & appearance.",
+        printAllQrBtn: "🖨️ Print All QRs",
+        printSingleQrBtn: "🖨️ Print QR Label",
         bgBtn: "🖼️ Background",
         manageStaffBtn: "👥 Manage Staff",
         changePin: "Change PIN",
@@ -596,6 +617,7 @@
         emptyDb: "No tools registered yet. Log in as <b>Admin</b> to start adding tools.",
         noMatch: "No tools match your search or filter.",
         noLogs: "No activity records found for the selected period.",
+        alertNoToolsToPrint: "No tools available to print.",
         alertWrongPin: "Incorrect Admin PIN! Please try again.",
         alertShortPin: "Please enter at least 4 characters for the new PIN.",
         alertPinSaved: "Admin PIN updated successfully!",
@@ -618,6 +640,8 @@
         staffMode: "Mod Staf",
         adminExit: "Admin (Keluar)",
         adminBanner: "🛡️ Mod Admin Aktif: Urus peralatan, senarai staf & paparan.",
+        printAllQrBtn: "🖨️ Cetak Semua QR",
+        printSingleQrBtn: "🖨️ Cetak Pelekat QR",
         bgBtn: "🖼️ Latar Belakang",
         manageStaffBtn: "👥 Urus Staf",
         changePin: "Tukar PIN",
@@ -715,6 +739,7 @@
         emptyDb: "Belum ada barang didaftarkan. Log masuk sebagai <b>Admin</b> untuk mula menambah barang.",
         noMatch: "Tiada barang sepadan dengan carian atau penapis ini.",
         noLogs: "Tiada rekod aktiviti dalam tempoh yang dipilih.",
+        alertNoToolsToPrint: "Tiada barang berdaftar untuk dicetak.",
         alertWrongPin: "PIN Admin salah! Sila cuba lagi.",
         alertShortPin: "Sila masukkan sekurang-kurangnya 4 aksara untuk PIN baharu.",
         alertPinSaved: "PIN Admin berjaya dikemaskini!",
@@ -736,6 +761,84 @@
       return i18n[currentLang][key] || i18n.en[key] || key;
     }
 
+    // Admin-Only Direct QR Printing Functions (Single & Batch)
+    function triggerPrintQR(itemsToPrint, isSingle) {
+      if (!isAdmin) return;
+      if (!itemsToPrint || itemsToPrint.length === 0) return alert(t('alertNoToolsToPrint'));
+
+      const grid = document.getElementById('qrPrintGrid');
+      grid.className = isSingle
+        ? "flex justify-center items-center p-6"
+        : "grid grid-cols-3 gap-4";
+      grid.innerHTML = '';
+
+      const baseUrl = window.location.origin + window.location.pathname;
+
+      itemsToPrint.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = isSingle
+          ? "border-2 border-slate-900 rounded-2xl p-6 flex flex-col items-center text-center w-72 bg-white"
+          : "border border-slate-400 rounded-xl p-3 flex flex-col items-center text-center bg-white break-inside-avoid";
+
+        const badge = document.createElement('div');
+        badge.className = isSingle
+          ? "text-sm font-black bg-slate-900 text-white px-3 py-1 rounded-md mb-2 tracking-wider"
+          : "text-xs font-black bg-slate-900 text-white px-2 py-0.5 rounded mb-1.5 tracking-wider";
+        badge.innerText = item.id;
+
+        const qrBox = document.createElement('div');
+        qrBox.id = `print-qr-box-${idx}`;
+        qrBox.className = "p-1 bg-white";
+
+        const title = document.createElement('div');
+        title.className = isSingle
+          ? "text-base font-extrabold text-slate-900 mt-2 leading-tight"
+          : "text-xs font-extrabold text-slate-900 mt-1.5 leading-tight";
+        title.innerText = item.name;
+
+        const sub = document.createElement('div');
+        sub.className = "text-[10px] text-slate-500 mt-0.5";
+        sub.innerText = `Carpark SKM • ${item.category || t('generalCat')}`;
+
+        card.appendChild(badge);
+        card.appendChild(qrBox);
+        card.appendChild(title);
+        card.appendChild(sub);
+        grid.appendChild(card);
+
+        const smartQrUrl = `${baseUrl}?alat=${encodeURIComponent(item.id)}`;
+        new QRCode(qrBox, {
+          text: smartQrUrl,
+          width: isSingle ? 170 : 110,
+          height: isSingle ? 170 : 110
+        });
+      });
+
+      document.body.classList.add('printing-qr');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('printing-qr');
+        }, 300);
+      }, 250);
+    }
+
+    window.printSingleToolQR = function() {
+      if (!isAdmin) return;
+      const tool = tools.find(item => item.id === currentSelectedToolId);
+      if (!tool) return;
+      triggerPrintQR([tool], true);
+    };
+
+    window.printAllToolsQR = function() {
+      if (!isAdmin) return;
+      triggerPrintQR(tools, false);
+    };
+
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('printing-qr');
+    });
+
     // Apply Dark Mode
     window.applyDarkMode = function() {
       const htmlEl = document.documentElement;
@@ -756,7 +859,6 @@
       window.applyDarkMode();
     };
 
-    // Apply Background Theme or Custom Photo
     function applyBackgroundStyle() {
       const body = document.body;
       body.classList.remove('bg-theme-grid', 'bg-theme-blueprint', 'bg-theme-amber', 'bg-theme-custom');
@@ -806,7 +908,6 @@
       const file = event.target.files[0];
       if (!file) return;
 
-      // Compress image so it fits cleanly inside Firestore document (< 700KB)
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
@@ -860,6 +961,8 @@
 
       document.getElementById('syncStatus').innerText = isConnected ? t('syncActive') : t('connecting');
       document.getElementById('txtAdminBanner').innerText = t('adminBanner');
+      document.getElementById('btnPrintAllQr').innerText = t('printAllQrBtn');
+      document.getElementById('btnPrintSingleQr').innerText = t('printSingleQrBtn');
       document.getElementById('btnBgSettings').innerText = t('bgBtn');
       document.getElementById('btnManageStaff').innerText = t('manageStaffBtn');
       document.getElementById('btnChangePin').innerText = t('changePin');
@@ -977,14 +1080,12 @@
     }
     document.getElementById('reportDateFilter').value = getTodayISO();
 
-    // Monitor Admin PIN from Firestore
     onSnapshot(doc(db, "settings", "admin"), (docSnap) => {
       if (docSnap.exists() && docSnap.data().pin) {
         storedAdminPin = docSnap.data().pin;
       }
     });
 
-    // Monitor Global Background Appearance from Firestore
     onSnapshot(doc(db, "settings", "appearance"), (docSnap) => {
       if (docSnap.exists()) {
         bgConfig = docSnap.data();
@@ -992,7 +1093,6 @@
       }
     });
 
-    // Monitor Staff Roster Collection
     onSnapshot(collection(db, "staff"), (snapshot) => {
       staffList = [];
       snapshot.forEach((docSnap) => {
@@ -1002,7 +1102,6 @@
       window.renderStaffRoster();
     });
 
-    // Monitor Tools Collection
     onSnapshot(collection(db, "tools"), (snapshot) => {
       isConnected = true;
       tools = [];
@@ -1026,7 +1125,6 @@
       document.getElementById('syncStatus').innerText = t('syncError');
     });
 
-    // Monitor Logs Collection
     const qLogs = query(collection(db, "logs"), orderBy("timestamp", "desc"), limit(1000));
     onSnapshot(qLogs, (snapshot) => {
       logs = [];
@@ -1042,6 +1140,7 @@
       const label = document.getElementById('adminLabel');
       const banner = document.getElementById('adminBanner');
       const btnAdd = document.getElementById('btnAddTool');
+      const btnSingleQr = document.getElementById('btnPrintSingleQr');
 
       if (isAdmin) {
         btn.className = "flex items-center gap-1.5 bg-amber-500 text-slate-950 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm";
@@ -1049,12 +1148,14 @@
         label.innerText = t('adminExit');
         banner.classList.remove('hidden');
         btnAdd.classList.remove('hidden');
+        if (btnSingleQr) btnSingleQr.classList.remove('hidden');
       } else {
         btn.className = "flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition";
         icon.innerText = "🔒";
         label.innerText = t('staffMode');
         banner.classList.add('hidden');
         btnAdd.classList.add('hidden');
+        if (btnSingleQr) btnSingleQr.classList.add('hidden');
       }
     }
 
@@ -1336,8 +1437,13 @@
         else document.getElementById('btnRepairDone').classList.add('hidden');
       }
 
-      if (isAdmin) document.getElementById('adminToolControls').classList.remove('hidden');
-      else document.getElementById('adminToolControls').classList.add('hidden');
+      if (isAdmin) {
+        document.getElementById('adminToolControls').classList.remove('hidden');
+        document.getElementById('btnPrintSingleQr').classList.remove('hidden');
+      } else {
+        document.getElementById('adminToolControls').classList.add('hidden');
+        document.getElementById('btnPrintSingleQr').classList.add('hidden');
+      }
 
       document.getElementById('actionModal').classList.replace('hidden', 'flex');
     };
@@ -1584,7 +1690,6 @@
       link.click();
     };
 
-    // Initialize Dark Mode, Background & Language immediately
     window.applyDarkMode();
     window.applyLanguage();
 
